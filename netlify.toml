@@ -1,4 +1,9 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
 [[redirects]]
   from = "/detail-berita.html"
   to = "/.netlify/functions/berita-preview"
   status = 200
+  force = true
