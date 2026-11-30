@@ -453,7 +453,7 @@
         </div>
     </div>
 
-<!-- SIDEBAR OFFCANVAS -->
+    <!-- SIDEBAR OFFCANVAS -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
@@ -585,7 +585,7 @@
         function buatUrlBerita(judul) {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             const slug = buatSlug(judul);
-            return `${window.location.origin}${dirPath}detail-berita.php?berita=${encodeURIComponent(slug)}`;
+            return `${window.location.origin}${dirPath}detail-berita.html?berita=${encodeURIComponent(slug)}`;
         }
 
         function salinLinkBerita(e, judul) {
@@ -848,9 +848,9 @@
                         </a>`;
                 }
 
-let cardClickAttr = isBerita
-    ? `onclick="window.location.href='detail-berita.php?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))"`
-    : "";
+                let cardClickAttr = isBerita
+                    ? `onclick="window.location.href='detail-berita.html?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))"`
+                    : "";
                 let beritaClass = isBerita ? "berita-clickable" : "";
 
                 let cardHTML = `
@@ -884,9 +884,11 @@ let cardClickAttr = isBerita
                     canvas.width = width;
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
                     callback(compressedBase64);
                 };
                 img.src = event.target.result;
@@ -1000,7 +1002,7 @@ let cardClickAttr = isBerita
             alert("Anda telah keluar dari mode admin.");
         }
 
-function toggleDarkMode(switchEl) {
+        function toggleDarkMode(switchEl) {
             if (switchEl.checked) {
                 document.body.classList.add('dark-mode');
                 localStorage.setItem('theme', 'dark');
