@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prosedur Keagamaan - KUA Kecamatan Purbalingga</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        /* NAVBAR KLASIK HIJAU PUTIH */
+        .navbar-white-clean {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0;
+        }
+
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: #666; text-transform: uppercase; }
+        .brand-text-lg { font-size: 19px; font-weight: 800; line-height: 1.1; color: #006633; }
+        .brand-text-sub { font-size: 12px; color: #555; }
+
+        /* Tombol Home & Menu */
+        .btn-icon-square-light {
+            height: 42px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-icon-square-light:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
+        /* Banner Judul Hijau */
+        .page-title-banner {
+            background-color: #006633;
+            color: white;
+            padding: 35px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* TOMBOL KATEGORI UTAMA */
+        .btn-main-cat {
+            background-color: #ffffff;
+            color: #333333;
+            border: 1px solid #e0e0e0;
+            padding: 12px 22px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+            transition: all 0.2s ease;
+        }
+        .btn-main-cat:hover {
+            background-color: #f8f9fa;
+            border-color: #006633;
+            color: #006633;
+        }
+        .btn-main-cat.active {
+            background-color: #006633 !important;
+            color: #ffffff !important;
+            border-color: #006633 !important;
+            box-shadow: 0 6px 18px rgba(0, 102, 51, 0.3);
+        }
+        .btn-main-cat.active-wakaf {
+            background-color: #a0522d !important;
+            color: #ffffff !important;
+            border-color: #a0522d !important;
+            box-shadow: 0 6px 18px rgba(160, 82, 45, 0.3);
+        }
+
+        /* TOMBOL SUB-BAB PILL */
+        .btn-sub-pill {
+            background-color: #ffffff;
+            color: #555555;
+            border: 1px solid #dee2e6;
+            padding: 8px 18px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s ease;
+        }
+        .btn-sub-pill:hover {
+            background-color: #e8f5e9;
+            color: #006633;
+        }
+        .btn-sub-pill.active {
+            background-color: #006633 !important;
+            color: #ffffff !important;
+            border-color: #006633 !important;
+        }
+        .btn-sub-pill.active-wakaf {
+            background-color: #a0522d !important;
+            color: #ffffff !important;
+            border-color: #a0522d !important;
+        }
+
+        /* CARD CONTENT BOX */
+        .prosedur-card-box {
+            background-color: #ffffff;
+            border-radius: 18px;
+            padding: 35px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.05);
+            border: 1px solid #eaeaea;
+        }
+
+        .title-sub-content {
+            color: #006633;
+            font-weight: 800;
+            font-size: 22px;
+            border-bottom: 3px solid #ffc107;
+            display: inline-block;
+            padding-bottom: 6px;
+            margin-bottom: 25px;
+        }
+
+        /* Floating WA Button (Pojok Kiri Bawah) */
+        .floating-wa-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .floating-wa-btn:hover {
+            background-color: #20ba5a;
+            color: white;
+            transform: scale(1.05);
+            box-shadow: 0 6px 25px rgba(37, 211, 102, 0.6);
+        }
+
+        /* Sidebar Offcanvas */
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; transition: 0.2s; }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
+
+        /* Dark Mode Styling */
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .prosedur-card-box { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .brand-text-lg, body.dark-mode .title-sub-content, body.dark-mode .text-kemenag { color: #2ecc71 !important; }
+        body.dark-mode .brand-text-sm, body.dark-mode .brand-text-sub, body.dark-mode .text-muted { color: #aaa !important; }
+        body.dark-mode .btn-icon-square-light, body.dark-mode .btn-main-cat, body.dark-mode .btn-sub-pill { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .offcanvas-body .nav-link { color: #ddd; }
+        body.dark-mode .offcanvas-body .nav-link:hover { background-color: #2a2a2a; color: #2ecc71; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; }
+    </style>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <!-- NAVBAR PUTIH BERSIH -->
+    <nav class="navbar-white-clean sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="42" height="42" class="me-3">
+                <div>
+                    <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                    <div class="brand-text-lg">KUA Purbalingga</div>
+                    <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn-icon-square-light" title="Kembali ke Dashboard Utama">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <button class="btn-icon-square-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- BANNER JUDUL HALAMAN -->
+    <div class="page-title-banner text-center">
+        <div class="container">
+            <h2 class="fw-bold text-white mb-1">PROSEDUR & PANDUAN LAYANAN KEAGAMAAN</h2>
+            <h5 class="text-warning fw-semibold mb-0">Kecamatan Purbalingga Kabupaten Purbalingga</h5>
+        </div>
+    </div>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div class="container pb-5">
+
+        <!-- 4 KATEGORI UTAMA (Zakat Dihapus, Diganti Majelis Taklim & Kemasjidan) -->
+        <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+            <button class="btn btn-main-cat active" id="btnMainPernikahan" onclick="selectMainCategory('pernikahan')">
+                <i class="fa-solid fa-heart-pulse me-2"></i> Layanan Pernikahan
+            </button>
+            <button class="btn btn-main-cat" id="btnMainWakaf" onclick="selectMainCategory('wakaf')">
+                <i class="fa-solid fa-hand-holding-heart me-2"></i> Wakaf
+            </button>
+            <button class="btn btn-main-cat" id="btnMainMajelis" onclick="selectMainCategory('majelis')">
+                <i class="fa-solid fa-users-rectangle me-2"></i> Majelis Taklim
+            </button>
+            <button class="btn btn-main-cat" id="btnMainKemasjidan" onclick="selectMainCategory('kemasjidan')">
+                <i class="fa-solid fa-mosque me-2"></i> Kemasjidan
+            </button>
+        </div>
+
+        <!-- CONTAINER SUB-BAB PILLS DINAMIS -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4" id="subCategoryBar"></div>
+
+        <!-- KOTAK KONTEN HASIL -->
+        <div class="row justify-content-center">
+            <div class="col-lg-11">
+                <div class="prosedur-card-box" id="contentDisplayArea"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- TOMBOL KONSULTASI CEPAT WHATSAPP (DI POJOK KIRI BAWAH) -->
+    <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20konsultasi..." target="_blank" class="floating-wa-btn">
+        <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
+    </a>
+
+    <!-- SIDEBAR NAVIGASI OFFCANVAS -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link active" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+                <a class="nav-link" href="kua-update.html"><i class="fa-solid fa-newspaper me-2"></i> KUA Update</a>
+            </nav>
+            
+            <div class="pt-3 border-top">
+                <small class="text-uppercase fw-bold text-muted d-block mb-2" style="font-size: 11px; letter-spacing: 0.5px;">Tampilan Portal</small>
+                
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small text-dark">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center">
+                    <small class="text-muted d-block mb-2">Konsultasi Pelayanan KUA</small>
+                    <a href="https://wa.me/6285136666916" target="_blank" class="btn btn-success btn-sm w-100 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-kemenag text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="small text-white-50 mb-0">&copy; 2026 KUA Kecamatan Purbalingga. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- DATA & SCRIPT NAVIGASI INTERAKTIF -->
+    <script>
+        let currentMainCategory = 'pernikahan';
+
+        const dataContent = {
+            'pernikahan': {
+                'subTabs': [
+                    { id: 'p-syarat', label: 'Persyaratan & Prosedur Nikah' },
+                    { id: 'p-formulir', label: 'Contoh Formulir' },
+                    { id: 'p-online', label: 'Daftar Nikah Online' },
+                    { id: 'p-offline', label: 'Daftar Nikah Offline' },
+                    { id: 'p-campuran', label: 'Nikah Campuran (WNA & WNI)' },
+                    { id: 'p-taukil', label: 'Taukil Wali bil Kitabah' },
+                    { id: 'p-urutanwali', label: 'Urutan Wali' },
+                    { id: 'p-duplikat', label: 'Duplikat Buku Nikah' },
+                    { id: 'p-rekom-laki', label: 'Rekomendasi Nikah (Laki-laki)' },
+                    { id: 'p-rekom-perempuan', label: 'Rekomendasi Nikah (Perempuan)' },
+                    { id: 'p-legalisir', label: 'Legalisir Buku Nikah' },
+                    { id: 'p-isbat', label: 'Itsbat Nikah' }
+                ],
+                'contents': {
+                    'p-syarat': `
+                        <h4 class="title-sub-content">PENDAFTARAN NIKAH</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-3">Persyaratan Umum:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Rekomendasi Nikah bagi yang berdomisili di luar wilayah kecamatan pelaksanaan nikah</li>
+                                        <li>Berkas Model N1-7 dari Kelurahan</li>
+                                        <li>Fotokopi KTP Calon Pengantin</li>
+                                        <li>Fotokopi Akta Kelahiran</li>
+                                        <li>Fotokopi Ijasah Terakhir</li>
+                                        <li>Fotokopi Kartu Keluarga</li>
+                                        <li>Fotokopi KTP Ayah dan Ibu</li>
+                                        <li>Surat keterangan kematian apabila Ayah atau Ibu meninggal</li>
+                                        <li>Fotokopi Buku Nikah orang tua</li>
+                                        <li>Fotokopi KTP Saksi</li>
+                                        <li>Pas Foto 2x3 : 3 lembar dan 4x6: 2 lembar (berlatar belakang warna biru)</li>
+                                        <li>Imunisasi, hasil pemeriksaan, dan surat pernyataan penasehatan Puskesmas</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded-3 border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-3">Persyaratan Khusus / Tambahan:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Surat dispensasi nikah dari CAMAT (jika pendaftaran kurang dari 10 hari kerja)</li>
+                                        <li>Surat izin orang tua (jika CATIN berusia di bawah 21 tahun)</li>
+                                        <li>Surat ijin dari atasan (jika calon pengantin adalah anggota TNI/ Polri)</li>
+                                        <li>Surat dispensasi nikah dari pengadilan agama (jika kedua atau salah satu calon pengantin belum berusia 19 tahun)</li>
+                                        <li>Lampiran akta cerai dan salinan putusan pengadilan (jika CATIN berstatus janda atau duda cerai hidup)</li>
+                                        <li>Lampiran surat keterangan atau akta kematian (jika CATIN berstatus janda atau duda cerai mati)</li>
+                                        <li>Surat keterangan belum kawin dari Desa/Kelurahan atau surat pernyataan bermaterai belum kawin dari CATIN</li>
+                                        <li>Ijin dari Pengadilan Agama (jika suami ingin melakukan poligami)</li>
+                                        <li>Dokumen WNA, Paspor, KITAS, surat dari kedutaan (jika salah satu calon pengantin adalah WNA)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-formulir': `
+                        <h4 class="title-sub-content">Contoh Formulir Pernikahan</h4>
+                        <p class="small text-muted mb-3">Blangko resmi format Microsoft Word dari Desa / Kelurahan:</p>
+                        
+                        <div class="p-4 bg-light rounded-4 border mb-4 d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="fs-1 text-primary"><i class="fa-solid fa-file-word"></i></div>
+                                <div>
+                                    <h5 class="fw-bold text-dark mb-1">BLANKO N1–N7.docx</h5>
+                                    <p class="text-muted small mb-1">Format Dokumen Word (Siap Edit & Cetak)</p>
+                                    <span class="badge bg-success bg-opacity-15 text-success fw-bold">Mencakup Formulir N1 s.d N7 Lengkap</span>
+                                </div>
+                            </div>
+                            <a href="BLANKO N1-N7.docx" download="BLANKO N1-N7.docx" class="btn btn-primary fw-bold px-4 py-2 shadow-sm">
+                                <i class="fa-solid fa-download me-2"></i> Unduh Word
+                            </a>
+                        </div>
+
+                        <div class="p-3 bg-primary bg-opacity-10 rounded-3 border border-primary border-opacity-25 small">
+                            <h6 class="fw-bold text-primary mb-1"><i class="fa-solid fa-circle-info me-1"></i> Panduan Pengisian:</h6>
+                            <p class="mb-0 text-dark">Silakan unduh dokumen Word di atas, isi data calon pengantin secara mandiri, lalu bawa ke Kantor Balai Desa/Kelurahan setempat untuk dimintakan tanda tangan dan stempel resmi pamong desa.</p>
+                        </div>`,
+                    'p-online': `
+                        <h4 class="title-sub-content">Alur Pendaftaran Nikah Online</h4>
+                        <p class="small text-muted mb-3">Pendaftaran nikah dapat dilakukan secara mandiri dari mana saja melalui aplikasi SIMKAH 4.</p>
+                        <ol class="lh-lg text-dark small">
+                            <li class="mb-2">Akses portal resmi SIMKAH Kemenag di <a href="https://simkah4.kemenag.go.id" target="_blank" class="fw-bold text-success">simkah4.kemenag.go.id</a>.</li>
+                            <li class="mb-2">Buat akun menggunakan email aktif atau login jika sudah memiliki akun.</li>
+                            <li class="mb-2">Pilih menu <b>Daftar Nikah</b>, pilih lokasi KUA Purbalingga serta tentukan tanggal & jam akad.</li>
+                            <li class="mb-2">Lengkapi seluruh data calon suami, calon istri, orang tua, dan wali nikah.</li>
+                            <li class="mb-2">Unggah dokumen persyaratan yang diperlukan dan cetak bukti pendaftaran.</li>
+                        </ol>`,
+                    'p-offline': `
+                        <h4 class="title-sub-content">Alur Pendaftaran Nikah Offline</h4>
+                        <ol class="lh-lg text-dark small">
+                            <li class="mb-2">Datang ke kantor Desa/Kelurahan setempat untuk meminta pengantar nikah (Formulir N1)</li>
+                            <li class="mb-2">Membawa berkas persyaratan lengkap ke Balai Nikah KUA Purbalingga.</li>
+                            <li class="mb-2">Petugas verifikasi KUA melakukan pemeriksaan data dan keabsahan dokumen.</li>
+                            <li class="mb-2">Calon pengantin & wali mengikuti pemeriksaan nikah (wawancara) oleh Penghulu.</li>
+                            <li class="mb-2">Mengikuti Bimbingan Perkawinan (Bimwin) dan pelaksanaan akad nikah sesuai jadwal.</li>
+                        </ol>`,
+                    'p-campuran': `
+                        <h4 class="title-sub-content">Nikah Campuran (WNA & WNI)</h4>
+                        <div class="p-3 bg-light rounded border mb-3">
+                            <h6 class="fw-bold text-kemenag mb-2">Persyaratan WNA Menikah dengan WNI:</h6>
+                            <ol class="small lh-lg text-dark ps-3 mb-0">
+                                <li>Surat keterangan status tidak ada halangan untuk menikah / <i>certificate of no impediment</i> dari kedutaan atau kantor perwakilan dari negara yang bersangkutan</li>
+                                <li>Bagi warga negara asing yang telah memberlakukan sertifikat apostille, dokumen yang berisi surat keterangan status/tidak ada halangan menikah yang dikeluarkan lembaga berwenang dari Negara asing dilengkapi dengan fotokopi sertifikat apostille</li>
+                                <li>Izin poligami dari pengadilan atau instansi yang berwenang pada negara asal Catin bagi suami yang hendak beristri lebih dari seorang</li>
+                                <li>Melampirkan fotokopi akta kelahiran</li>
+                                <li>Melampirkan akta cerai atau surat keterangan kematian bagi duda atau janda</li>
+                                <li>Melampirkan fotokopi paspor</li>
+                                <li>Melampirkan data kedua orang tua</li>
+                            </ol>
+                        </div>
+                        <div class="p-3 bg-warning bg-opacity-15 rounded border border-warning small">
+                            <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-clipboard-list text-warning me-1"></i> Catatan Penting:</h6>
+                            <ul class="lh-lg text-dark ps-3 mb-0">
+                                <li>Semua dokumen berbahasa asing, kecuali dokumen berbahasa Melayu, harus diterjemahkan ke dalam bahasa Indonesia oleh penerjemah resmi</li>
+                                <li>Dalam hal tidak terdapat kedutaan atau kantor perwakilan negara bagi warga negara asing di Indonesia, surat keterangan dapat diminta dari instansi yang berwenang pada negara yang bersangkutan/asal</li>
+                                <li>Dalam hal negara asal suami tidak mengatur ketentuan poligami, izin poligami dapat diajukan pada pengadilan di Indonesia</li>
+                            </ul>
+                        </div>`,
+                    'p-taukil': `
+                        <h4 class="title-sub-content">TAUKIL WALI BIL KITABAH</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan:</h6>
+                                    <ul class="small lh-lg text-dark ps-3 mb-0">
+                                        <li>Fotokopi KTP dan KK calon Suami Istri</li>
+                                        <li>Fotokopi KTP Wali Nikah</li>
+                                        <li>Fotokopi KTP 2 orang saksi</li>
+                                        <li>Surat Keterangan wali nikah yang ditandatangani oleh desa/kelurahan</li>
+                                        <li>Materai 10.000 1 lembar</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Prosedur:</h6>
+                                    <ul class="small lh-lg text-dark ps-3 mb-0">
+                                        <li>Pemohon hadir beserta 2 orang saksi membawa berkas persyaratan yang diperlukan ke KUA Purbalingga</li>
+                                        <li>Proses pemeriksaan/verifikasi, ikrar, dan penandatanganan taukil wali bil Kitabah</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-urutanwali': `
+                        <h4 class="title-sub-content">Urutan Wali Nasab & Penggunaan Wali Hakim</h4>
+                        <div class="row g-3">
+                            <div class="col-md-7">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Urutan Wali Nasab (Prioritas):</h6>
+                                    <ol class="small lh-lg ps-3 mb-0" style="column-count: 2;">
+                                        <li>Bapak kandung</li>
+                                        <li>Kakek (bapak dari bapak)</li>
+                                        <li>Buyut (bapak dari kakek)</li>
+                                        <li>Saudara laki-laki sebapak seibu</li>
+                                        <li>Saudara laki-laki sebapak</li>
+                                        <li>Anak lk dari saudara lk sebapak seibu</li>
+                                        <li>Anak lk dari saudara lk sebapak</li>
+                                        <li>Paman (saudara lk bapak sebapak seibu)</li>
+                                        <li>Paman sebapak</li>
+                                        <li>Anak paman sebapak seibu</li>
+                                        <li>Anak paman sebapak</li>
+                                        <li>Cucu paman sebapak seibu</li>
+                                        <li>Cucu paman sebapak</li>
+                                        <li>Paman bapak sebapak seibu</li>
+                                        <li>Paman bapak sebapak</li>
+                                        <li>Anak paman bapak sebapak seibu</li>
+                                        <li>Anak paman bapak sebapak</li>
+                                    </ol>
+                                </div>
+                            </div>
+                            <div class="col-md-5">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-danger mb-2">Syarat Penggunaan Wali Hakim (PMA 30/2024):</h6>
+                                    <p class="small text-muted mb-2">Wali Hakim menggantikan Wali Nasab jika wali nasab tidak ada atau tidak bisa bertugas karena:</p>
+                                    <ul class="small lh-lg ps-3 mb-0">
+                                        <li>Wali nasab tidak ada sama sekali</li>
+                                        <li>Walinya Adhal (enggan) & ditetap Pengadilan</li>
+                                        <li>Walinya tidak diketahui keberadaannya</li>
+                                        <li>Walinya dipenjara / tidak dapat ditemui</li>
+                                        <li>Wali nasab tidak ada yang beragama Islam</li>
+                                        <li>Wali yang menikahkan menjadi pengantin sendiri</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-duplikat': `
+                        <h4 class="title-sub-content">DUPLIKAT BUKU NIKAH</h4>
+                        <div class="p-3 bg-light rounded border">
+                            <h6 class="fw-bold text-kemenag mb-2">Persyaratan:</h6>
+                            <ul class="small ps-3 mb-0 lh-lg text-dark">
+                                <li>Surat Pengantar dari Desa/Kelurahan</li>
+                                <li>Jika buku nikah hilang maka membawa Surat Kehilangan dari POLSEK/POLRES</li>
+                                <li>Jika buku nikah rusak maka buku nikah yang rusak dibawa ke KUA Purbalingga</li>
+                                <li>Fotokopi KTP suami istri dan KK</li>
+                                <li>Pas Foto 2x3 suami istri (2 lembar berlatar belakang warna biru)</li>
+                            </ul>
+                        </div>`,
+                    'p-rekom-laki': `
+                        <h4 class="title-sub-content">Rekomendasi Nikah (Laki-laki)</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan Umum:</h6>
+                                    <ul class="small lh-lg ps-3 mb-3 text-dark">
+                                        <li>Formulir Surat Pengantar nikah dari Kepala Desa/Lurah (Model N1)</li>
+                                        <li>Surat persetujuan mempelai (Model N4)</li>
+                                        <li>Fotokopi KTP, KK, akta kelahiran & ijazah terakhir (calon suami)</li>
+                                        <li>Fotokopi KTP, akta kelahiran atau KK (calon istri)</li>
+                                        <li>Surat keterangan belum kawin dari Desa/Kelurahan atau surat pernyataan bermaterai belum kawin dari CATIN</li>
+                                    </ul>
+                                    <h6 class="fw-bold text-kemenag mb-2">Prosedur:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Pemohon datang ke KUA Purbalingga membawa seluruh dokumen persyaratan</li>
+                                        <li>Petugas memeriksa kelengkapan persyaratan</li>
+                                        <li>Pembuatan surat rekomendasi nikah</li>
+                                        <li>Pemohon menerima surat rekomendasi nikah</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan Khusus:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Surat izin orang tua jika berusia di bawah 21 tahun (Model N5)</li>
+                                        <li>Surat dispensasi nikah dari Pengadilan Agama (jika calon pengantin belum berusia 19 tahun)</li>
+                                        <li>Surat ijin dari atasan (jika calon pengantin adalah anggota TNI/ Polri)</li>
+                                        <li>Ijin dari Pengadilan Agama (jika suami ingin melakukan poligami)</li>
+                                        <li>Akta cerai/akta kematian yang berstatus duda</li>
+                                        <li>Dokumen WNA, Paspor, KITAS, surat dari kedutaan, (jika salah satu calon pengantin adalah WNA)</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-rekom-perempuan': `
+                        <h4 class="title-sub-content">Rekomendasi Nikah (Perempuan)</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan Umum:</h6>
+                                    <ul class="small lh-lg ps-3 mb-3 text-dark">
+                                        <li>Formulir Surat Pengantar nikah dari Kepala Desa/Lurah (Model N1)</li>
+                                        <li>Surat persetujuan mempelai (Model N4)</li>
+                                        <li>Fotokopi KTP, KK, akta kelahiran & ijazah terakhir (calon istri)</li>
+                                        <li>Fotokopi KTP, akta lahir atau KK (calon suami)</li>
+                                        <li>Fotokopi KTP orang tua</li>
+                                        <li>Fotokopi KTP dan KK wali nikah apabila wali nikahnya bukan ayah kandung</li>
+                                        <li>Fotokopi Buku Nikah orang tua (calon istri)</li>
+                                        <li>Surat keterangan belum kawin dari Desa/Kelurahan atau surat pernyataan bermaterai belum kawin dari CATIN</li>
+                                        <li>Pemeriksaan berkas oleh PPN bagi CATIN wanita yang didampingi wali nikah di KUA</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan Khusus:</h6>
+                                    <ul class="small lh-lg ps-3 mb-3 text-dark">
+                                        <li>Surat izin orang tua jika berusia di bawah 21 tahun (Model N5)</li>
+                                        <li>Surat dispensasi nikah dari Pengadilan Agama (jika calon pengantin belum berusia 19 tahun)</li>
+                                        <li>Surat ijin dari atasan (jika calon pengantin adalah anggota TNI/ Polri)</li>
+                                        <li>Ijin dari Pengadilan Agama (jika suami ingin melakukan poligami)</li>
+                                        <li>Dokumen WNA, Paspor, KITAS, surat dari kedutaan, (jika salah satu calon pengantin adalah WNA)</li>
+                                        <li>Akta cerai/akta kematian jika berstatus janda</li>
+                                        <li>Surat keterangan wali nikah (jika walinya bukan ayah kandung atau beda alamat)</li>
+                                    </ul>
+                                    <h6 class="fw-bold text-kemenag mb-2">Prosedur:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Pemohon datang ke KUA Purbalingga bersama wali nikah dan membawa seluruh dokumen persyaratan</li>
+                                        <li>Petugas memeriksa kelengkapan persyaratan dan keabsahan wali nikah</li>
+                                        <li>Pembuatan surat rekomendasi nikah</li>
+                                        <li>Pemohon menerima surat rekomendasi nikah</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-legalisir': `
+                        <h4 class="title-sub-content">LEGALISIR BUKU NIKAH</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Fotokopi KTP suami istri</li>
+                                        <li>Buku nikah asli suami istri</li>
+                                        <li>Fotokopi buku nikah sesuai kebutuhan dan 1 lembar fotokopi untuk arsip KUA</li>
+                                        <li>Format fotokopi dalam 1 halaman / kertas</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Prosedur:</h6>
+                                    <ul class="small lh-lg ps-3 mb-0 text-dark">
+                                        <li>Pemohon datang ke KUA beserta membawa persyaratan yang diperlukan</li>
+                                        <li>Petugas KUA Purbalingga melakukan penelitian dan verifikasi buku nikah</li>
+                                        <li>Petugas melakukan legalisasi</li>
+                                        <li>Fotokopi yang sudah dilegalisasi sudah bisa digunakan</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`,
+                    'p-isbat': `
+                        <h4 class="title-sub-content">ITSBAT NIKAH</h4>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Persyaratan:</h6>
+                                    <ul class="small ps-3 mb-0 lh-lg text-dark">
+                                        <li>Putusan Itsbat nikah dari Pengadilan Agama</li>
+                                        <li>Fotokopi KTP suami Istri</li>
+                                        <li>Fotokopi KTP wali nikah</li>
+                                        <li>Fotokopi KTP 2 orang saksi nikah</li>
+                                        <li>Fotokopi Akta Kelahiran</li>
+                                        <li>Fotokopi Kartu Keluarga</li>
+                                        <li>Fotokopi Ijazah terakhir</li>
+                                        <li>Pas foto berlatar belakang biru: 2x3 = 3 dan 4x6 = 2</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-2">Prosedur:</h6>
+                                    <ul class="small ps-3 mb-0 lh-lg text-dark">
+                                        <li>Lengkapi seluruh persyaratan Itsbat nikah</li>
+                                        <li>Penyerahan dokumen persyaratan Itsbat nikah ke KUA Purbalingga</li>
+                                        <li>Pengecekan kelengkapan berkas itsbat nikah</li>
+                                        <li>Proses entri data akta nikah dan pencetakan buku nikah</li>
+                                        <li>Pemohon menerima buku nikah</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`
+                }
+            },
+
+            // ==================== 2. WAKAF (TETAP UTUH) ====================
+            'wakaf': {
+                'subTabs': [
+                    { id: 'w-wakif', label: 'Wakif' },
+                    { id: 'w-nadzir', label: 'Nadzir' },
+                    { id: 'w-saksi', label: 'Saksi' },
+                    { id: 'w-tanah', label: 'Tanah yang Diwakafkan' },
+                    { id: 'w-dokumen', label: 'Dokumen Tambahan' },
+                    { id: 'w-prosedur', label: 'Prosedur Pengajuan AIW' },
+                    { id: 'w-catatan', label: 'Catatan Penting' }
+                ],
+                'contents': {
+                    'w-wakif': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">A. Wakif (Pemohon)</h4>
+                        <p class="small text-muted mb-3">Wakif (Pemohon) melengkapi dokumen persyaratan sebagai berikut:</p>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-user-check text-success me-2"></i>1. Wakif Atas Nama Diri Sendiri:</h6>
+                            <ul class="small lh-lg text-dark ps-4">
+                                <li class="mb-1"><b>KTP dan KK Wakif:</b> Berkas fisik (fotokopi dilegalisir instansi berwenang/Dukcapil/Desa) & berkas digital (scan/foto asli berwarna, jelas, tidak terpotong).</li>
+                                <li class="mb-1">Surat keterangan tanah wakaf dari Kepala Desa/Lurah.</li>
+                                <li class="mb-1">Surat keterangan tanah tidak dalam sengketa dari Kepala Desa/Lurah.</li>
+                                <li class="mb-1">Sertifikat tanah atau bukti kepemilikan lain (asli dan fotokopi/scan).</li>
+                                <li class="mb-1">Surat Pernyataan bermaterai Rp10.000 bahwa tanah tidak disengketakan/dijaminkan, ditandatangani 2 saksi dan diketahui Kepala Desa/Lurah atau Camat.</li>
+                                <li class="mb-1">Surat persetujuan penyerahan tanah wakaf bermaterai.</li>
+                                <li class="mb-1">Jika wakif tidak hadir langsung, dapat diwakilkan dengan <b>Surat Kuasa bermaterai Rp10.000</b> disertai fotokopi identitas pemberi & penerima kuasa.</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-users text-success me-2"></i>2. Wakif Mewakili Kelompok / Keluarga / Bersama:</h6>
+                            <ul class="small lh-lg text-dark ps-4 mb-0">
+                                <li class="mb-1">Surat Pernyataan Wakaf Bersama sesuai format Kementerian Agama.</li>
+                                <li class="mb-1">KTP dan KK pihak yang mewakili (fisik dilegalisir & digital scan warna asli).</li>
+                                <li class="mb-1">Surat Pernyataan bermaterai Rp10.000 bahwa tanah tidak dalam sengketa/jaminan, diketahui Kepala Desa/Lurah atau Camat.</li>
+                                <li class="mb-1">Dokumen bukti keterikatan antar pemilik tanah (surat waris, perjanjian, atau kesepakatan bersama).</li>
+                                <li class="mb-1">Surat persetujuan penyerahan tanah wakaf bermaterai & Surat kuasa ikrar wakaf.</li>
+                            </ul>
+                        </div>`,
+                    'w-nadzir': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">B. Nazhir (Pengelola Wakaf)</h4>
+                        
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-2">1. Nazhir Perseorangan</h6>
+                            <ul class="small lh-lg text-dark ps-4">
+                                <li class="mb-1">KTP dan KK dari 3 (tiga) orang yang ditunjuk sebagai nazhir (fisik dilegalisir & digital scan warna).</li>
+                                <li class="mb-1">Surat Pernyataan Kesediaan menjadi Nazhir bermaterai Rp10.000.</li>
+                                <li class="mb-1">Surat Pernyataan bersedia untuk diaudit bermaterai.</li>
+                                <li class="mb-1">Susunan pengurus nazhir dari Takmir atau Desa.</li>
+                                <li class="mb-1">Surat Pengesahan Nazhir yang diterbitkan oleh KUA Kecamatan.</li>
+                            </ul>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-dark mb-2">2. Nazhir Organisasi</h6>
+                            <ul class="small lh-lg text-dark ps-4">
+                                <li class="mb-1">KTP & KK perwakilan organisasi (fisik dilegalisir & digital scan).</li>
+                                <li class="mb-1">Surat Keterangan Terdaftar yang masih berlaku dari instansi berwenang.</li>
+                                <li class="mb-1">SK Pengurus Organisasi / Surat Kuasa Asli bermaterai Rp10.000 dari pimpinan harian.</li>
+                                <li class="mb-1">Akta Notaris pendirian dan Anggaran Dasar (AD/ART) organisasi.</li>
+                                <li class="mb-1">Daftar susunan pengurus & program kerja pengembangan wakaf.</li>
+                                <li class="mb-1">Daftar kekayaan wakaf yang terpisah dari aset organisasi lain & Surat Pernyataan bersedia diaudit bermeterai.</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h6 class="fw-bold text-dark mb-2">3. Nazhir Badan Hukum / Yayasan</h6>
+                            <ul class="small lh-lg text-dark ps-4 mb-0">
+                                <li class="mb-1">KTP & KK perwakilan badan hukum (fisik dilegalisir & scan).</li>
+                                <li class="mb-1">Surat Pengesahan Badan Hukum dari Kemenkumham.</li>
+                                <li class="mb-1">SK Pengurus Badan Hukum atau Surat Kuasa bermaterai Rp10.000.</li>
+                                <li class="mb-1">Akta Notaris pendirian, Anggaran Dasar (AD/ART), daftar susunan pengurus.</li>
+                                <li class="mb-1">Program kerja pengembangan wakaf, daftar kekayaan wakaf terpisah, & Surat Pernyataan bersedia diaudit.</li>
+                            </ul>
+                        </div>`,
+                    'w-saksi': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">C. Saksi</h4>
+                        <div class="p-3 bg-light rounded border">
+                            <h6 class="fw-bold text-kemenag mb-2">Persyaratan Dokumen Saksi:</h6>
+                            <ul class="small lh-lg text-dark ps-3 mb-0">
+                                <li><b>KTP dan KK 2 (dua) orang saksi:</b></li>
+                                <li><b>Berkas Fisik:</b> Fotokopi KTP dan KK yang telah dilegalisir.</li>
+                                <li><b>Berkas Digital:</b> Scan atau foto asli KTP dan KK (berwarna dan jelas).</li>
+                            </ul>
+                        </div>`,
+                    'w-tanah': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">D. Tanah yang Diwakafkan</h4>
+                        <div class="p-3 bg-light rounded border">
+                            <ol class="small lh-lg text-dark ps-3 mb-0">
+                                <li class="mb-2">Dokumen kepemilikan atau kuasa <b>asli dan digital (scan)</b> atas bidang tanah yang diwakafkan atas nama wakif, berupa sertipikat atau bukti kepemilikan lain yang diakui hukum.</li>
+                                <li class="mb-0">Jika tanah bukan atas nama wakif, wajib melampirkan dokumen perpindahan hak atau kuasa, seperti:
+                                    <ul class="mt-1 ps-3">
+                                        <li>Akta Jual Beli (AJB)</li>
+                                        <li>Surat Keterangan Waris</li>
+                                        <li>Surat kuasa kepemilikan</li>
+                                        <li>Dokumen sah lainnya yang diakui hukum</li>
+                                    </ul>
+                                </li>
+                            </ol>
+                        </div>`,
+                    'w-dokumen': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">E. Dokumen Tambahan</h4>
+                        <div class="p-3 bg-light rounded border">
+                            <ul class="small lh-lg text-dark ps-3 mb-0">
+                                <li class="mb-2"><b>Materai Rp10.000 sebanyak 5 (lima) lembar</b> untuk kebutuhan surat pernyataan dan kuasa.</li>
+                                <li class="mb-0"><b>Penyusunan Berkas Rangkap Dua:</b>
+                                    <ul class="mt-1 ps-3">
+                                        <li><b>Berkas Fisik:</b> Asli / fotokopi yang telah dilegalisir.</li>
+                                        <li><b>Berkas Digital:</b> Scan / foto asli untuk arsip KUA dan BWI.</li>
+                                    </ul>
+                                </li>
+                            </ul>
+                        </div>`,
+                    'w-prosedur': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">F. Prosedur Pengajuan Akta Ikrar Wakaf (AIW/APAIW)</h4>
+                        <ol class="lh-lg text-dark small">
+                            <li class="mb-2">Pemohon (wakif atau kuasanya) menyerahkan seluruh berkas permohonan ke KUA Kecamatan tempat tanah berada.</li>
+                            <li class="mb-2">Petugas Pendaftaran KUA memeriksa dan memverifikasi kelengkapan serta keabsahan dokumen (jika lengkap dilanjutkan, jika belum dikembalikan untuk dilengkapi).</li>
+                            <li class="mb-2">Petugas melakukan <b>cek lokasi tanah wakaf</b>.</li>
+                            <li class="mb-2">Petugas melakukan entry data wakif, nazhir, dan saksi, serta menyiapkan dokumen W1, W2, W2a/W3, W3a, dan W5/W5a masing-masing 4 rangkap.</li>
+                            <li class="mb-2">PPAIW (Pejabat Pembuat Akta Ikrar Wakaf) memeriksa ulang berkas permohonan dan dokumen pendukung.</li>
+                            <li class="mb-2">Pelaksanaan ikrar wakaf oleh wakif (jika masih hidup), dihadiri oleh PPAIW, Nazhir, dan dua orang saksi.</li>
+                            <li class="mb-2">Penandatanganan dan penyerahan Akta Ikrar Wakaf (AIW) atau Akta Pengganti Ikrar Wakaf (APAIW) kepada pihak-pihak terkait.</li>
+                        </ol>`,
+                    'w-catatan': `
+                        <h4 class="title-sub-content text-uppercase" style="color: #a0522d; border-bottom-color: #a0522d;">G. Catatan Penting</h4>
+                        <div class="p-3 bg-light rounded border">
+                            <ul class="small lh-lg text-dark ps-3 mb-0">
+                                <li class="mb-2">Materai Rp10.000 sebanyak 5 (lima) lembar disiapkan pemohon untuk keperluan surat pernyataan & kuasa.</li>
+                                <li class="mb-2">Semua dokumen wajib disiapkan dalam dua bentuk (Fisik asli/legalisir & Digital scan/foto asli untuk arsip KUA dan BWI).</li>
+                                <li class="mb-2"><b>Jika wakif telah wafat</b>, maka digunakan <b>APAIW (Akta Pengganti Ikrar Wakaf)</b>.</li>
+                                <li class="mb-2">Tanah yang diwakafkan <b>harus bebas dari sengketa, jaminan, atau pinjaman</b>.</li>
+                                <li class="mb-2">Disarankan agar dokumen digital dikirim juga melalui email resmi KUA atau media penyimpanan elektronik (Google Drive / e-Wakaf) untuk kemudahan arsip.</li>
+                                <li class="mb-0"><b>Semua proses dilakukan tanpa biaya (gratis)</b>, kecuali materai yang menjadi tanggung jawab pemohon.</li>
+                            </ul>
+                        </div>`
+                }
+            },
+
+            // ==================== 3. MAJELIS TAKLIM (BARU) ====================
+            'majelis': {
+                'subTabs': [
+                    { id: 'm-skt', label: 'Tentang SKT Majelis Taklim' },
+                    { id: 'm-cara', label: 'Cara Mendaftarkan Majelis Taklim' }
+                ],
+                'contents': {
+                    'm-skt': `
+                        <h4 class="title-sub-content">SKT Majelis Taklim</h4>
+                        <p class="small text-dark lh-lg mb-3">
+                            <b>SKT</b> adalah Surat Keterangan Terdaftar yang dikeluarkan Kementerian Agama sebagai tanda bahwa suatu Majelis Taklim sudah resmi, tercatat, diakui, dan mendapat legalitas untuk menyelenggarakan kegiatan keagamaan.
+                        </p>
+                        <h5 class="fw-bold text-kemenag mb-3 fs-6"><i class="fa-solid fa-circle-check me-2"></i>Manfaat memiliki SKT (Surat Keterangan Terdaftar) Majelis Taklim:</h5>
+                        <ul class="small lh-lg text-dark ps-3 mb-0">
+                            <li class="mb-2">Mendapat pengakuan resmi dari pemerintah atas keberadaan majelis taklim</li>
+                            <li class="mb-2">Mendapatkan pendataan dan pembinaan langsung oleh Kementerian Agama</li>
+                            <li class="mb-2">Mendapatkan akses dana bantuan keagamaan</li>
+                            <li class="mb-2">Mendapatkan kemudahan koordinasi dengan instansi terkait</li>
+                            <li class="mb-2">Mendukung tertib administrasi lembaga keagamaan</li>
+                        </ul>`,
+                    'm-cara': `
+                        <h4 class="title-sub-content">CARA MENDAFTARKAN MAJELIS TAKLIM</h4>
+                        <ol class="small lh-lg text-dark ps-3 mb-3">
+                            <li class="mb-2">Pengurus Majelis Taklim mengajukan permohonan pendaftaran tertulis kepada Kepala Kantor KEMENAG Purbalingga melalui KUA Purbalingga</li>
+                            <li class="mb-2">Dengan melampirkan berkas berikut:
+                                <ul class="mt-1 ps-3">
+                                    <li>Fotokopi KTP Pengurus</li>
+                                    <li>Struktur Pengurus</li>
+                                    <li>Surat Keterangan Domisili Majelis Taklim</li>
+                                    <li>Fotokopi KTP Jamaah (paling sedikit 15 orang)</li>
+                                </ul>
+                            </li>
+                            <li class="mb-2">Kepala KUA memeriksa kelengkapan dokumen.</li>
+                            <li class="mb-2">Jika dokumen belum lengkap, pemohon diberi waktu 7 hari kerja untuk melengkapinya.</li>
+                            <li class="mb-0">Apabila dokumen lengkap, Kepala KUA membuat surat rekomendasi kepada Kepala Kantor KEMENAG Purbalingga untuk menerbitkan SKT Majelis Taklim.</li>
+                        </ol>`
+                }
+            },
+
+            // ==================== 4. KEMASJIDAN (BARU) ====================
+            'kemasjidan': {
+                'subTabs': [
+                    { id: 'k-id', label: 'Pengertian & Manfaat ID Masjid' },
+                    { id: 'k-layanan', label: 'Layanan & Persyaratan Kemasjidan' }
+                ],
+                'contents': {
+                    'k-id': `
+                        <h4 class="title-sub-content">Apa itu ID Masjid/Musholla dan apa manfaatnya?</h4>
+                        <p class="small text-dark lh-lg mb-3">
+                            ID Masjid atau Musholla merupakan nomor identitas resmi yang diberikan oleh Kementerian Agama melalui Sistem Informasi Masjid (SIMAS). Nomor ini menjadi tanda pengenal unik bagi setiap masjid dan musholla yang telah terdaftar secara nasional.
+                        </p>
+                        <p class="small text-dark lh-lg mb-4">
+                            Melalui ID tersebut, setiap Masjid/ Musholla memiliki data administrasi yang terintegrasi dengan sistem Kementerian Agama. Data ini mencakup informasi penting seperti nama masjid atau musholla, alamat, status kepemilikan, luas bangunan, jumlah jamaah, hingga kegiatan keagamaan yang dilaksanakan.
+                        </p>
+                        <h5 class="fw-bold text-kemenag mb-3 fs-6"><i class="fa-solid fa-star me-2"></i>Manfaat Id Masjid/Musholla:</h5>
+                        <ul class="small lh-lg text-dark ps-3 mb-0">
+                            <li class="mb-2">Integrasi dengan sistem layanan pemerintah</li>
+                            <li class="mb-2">Kemudahan akses informasi</li>
+                            <li class="mb-2">Berpotensi mendapatkan bantuan dari Kementerian Agama</li>
+                            <li class="mb-2">Mendukung tertib administrasi kemasjidan</li>
+                        </ul>`,
+                    'k-layanan': `
+                        <h4 class="title-sub-content">Layanan Kemasjidan</h4>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-3">Jenis Layanan:</h6>
+                                    <ul class="small lh-lg text-dark ps-3 mb-0">
+                                        <li>Permohonan ID Masjid/Mushalla</li>
+                                        <li>Surat Keterangan ID Masjid/Mushalla dan kartu ID Masjid/Mushalla</li>
+                                        <li>Rekomendasi Bantuan Masjid/Mushalla</li>
+                                        <li>Rekomendasi Perubahan Status Masjid/Mushalla</li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 bg-light rounded border h-100">
+                                    <h6 class="fw-bold text-kemenag mb-3">Persyaratan:</h6>
+                                    <ul class="small lh-lg text-dark ps-3 mb-0">
+                                        <li>Surat Permohonan sesuai layanan yang dibutuhkan.</li>
+                                        <li>Mengisi Form Masjid/Mushalla untuk permohonan ID Masjid/Mushalla.</li>
+                                        <li>Surat Keputusan Pendirian atau Pembentukan Takmir Masjid/Mushalla.</li>
+                                        <li>Surat Keterangan status tanah atau wakaf atau sertifikat.</li>
+                                        <li>Foto bangunan Masjid atau Mushalla dalam bentuk softcopy.</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>`
+                }
+            }
+        };
+
+        function selectMainCategory(catKey) {
+            currentMainCategory = catKey;
+
+            document.getElementById('btnMainPernikahan').className = 'btn btn-main-cat';
+            document.getElementById('btnMainWakaf').className = 'btn btn-main-cat';
+            document.getElementById('btnMainMajelis').className = 'btn btn-main-cat';
+            document.getElementById('btnMainKemasjidan').className = 'btn btn-main-cat';
+
+            if (catKey === 'pernikahan') {
+                document.getElementById('btnMainPernikahan').classList.add('active');
+            } else if (catKey === 'wakaf') {
+                document.getElementById('btnMainWakaf').classList.add('active-wakaf');
+            } else if (catKey === 'majelis') {
+                document.getElementById('btnMainMajelis').classList.add('active');
+            } else if (catKey === 'kemasjidan') {
+                document.getElementById('btnMainKemasjidan').classList.add('active');
+            }
+
+            renderSubTabs();
+        }
+
+        function renderSubTabs() {
+            const subBar = document.getElementById('subCategoryBar');
+            const tabs = dataContent[currentMainCategory].subTabs;
+            
+            let html = '';
+            tabs.forEach((tab, index) => {
+                const activeClass = (index === 0) ? (currentMainCategory === 'wakaf' ? 'active-wakaf' : 'active') : '';
+                html += `<button class="btn btn-sub-pill ${activeClass}" onclick="showSubContent('${tab.id}', this)">${tab.label}</button>`;
+            });
+            subBar.innerHTML = html;
+
+            showSubContent(tabs[0].id, subBar.children[0]);
+        }
+
+        function showSubContent(subId, btnEl) {
+            const activeClass = (currentMainCategory === 'wakaf') ? 'active-wakaf' : 'active';
+            document.querySelectorAll('.btn-sub-pill').forEach(b => {
+                b.classList.remove('active', 'active-wakaf');
+            });
+            if (btnEl) btnEl.classList.add(activeClass);
+
+            const contentHTML = dataContent[currentMainCategory].contents[subId];
+            document.getElementById('contentDisplayArea').innerHTML = contentHTML;
+        }
+
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            selectMainCategory('pernikahan');
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const sw = document.getElementById('darkModeSwitch');
+                if (sw) sw.checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

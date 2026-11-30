@@ -1,0 +1,4 @@
+[[redirects]]
+  from = "/detail-berita.html"
+  to = "/.netlify/functions/berita-preview"
+  status = 200

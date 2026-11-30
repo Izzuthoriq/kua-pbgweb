@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layanan Online - KUA Kecamatan Purbalingga</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        .top-bar-green {
+            background-color: #006633;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 0;
+            text-align: center;
+        }
+
+        .navbar-white-clean {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0;
+        }
+
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: #666; text-transform: uppercase; }
+        .brand-text-lg { font-size: 19px; font-weight: 800; line-height: 1.1; color: #006633; }
+        .brand-text-sub { font-size: 12px; color: #555; }
+
+        .btn-icon-square-light {
+            height: 42px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-icon-square-light:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
+        .page-title-banner {
+            background-color: #006633;
+            color: white;
+            padding: 35px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .service-card-pastel {
+            border: none;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .service-card-pastel:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .bg-pastel-green { background-color: #f2f9f4; border: 1px solid #c3e6cb; }
+        .bg-pastel-yellow { background-color: #fffdf4; border: 1px solid #ffeeba; }
+        .bg-pastel-blue { background-color: #f0f7ff; border: 1px solid #b8daff; }
+        .bg-pastel-purple { background-color: #faf5ff; border: 1px solid #e9d5ff; }
+        .bg-pastel-orange { background-color: #fffaf0; border: 1px solid #ffe8cc; }
+        .bg-pastel-teal { background-color: #f0fdf4; border: 1px solid #b2f2bb; }
+
+        .service-icon-circle {
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.05);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .badge-category {
+            font-size: 12px !important;
+            font-weight: 700 !important;
+            padding: 6px 14px !important;
+            border-radius: 20px !important;
+            display: inline-block !important;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-green { background-color: #28a745; color: #ffffff !important; }
+        .badge-yellow { background-color: #ffc107; color: #212529 !important; }
+        .badge-blue { background-color: #0d6efd; color: #ffffff !important; }
+        .badge-purple { background-color: #6f42c1; color: #ffffff !important; }
+        .badge-orange { background-color: #fd7e14; color: #ffffff !important; }
+        .badge-teal { background-color: #20c997; color: #ffffff !important; }
+
+        .floating-wa-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .floating-wa-btn:hover {
+            background-color: #20ba5a;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; transition: 0.2s; }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
+
+        /* Dark Mode Styling */
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas { background-color: #1e1e1e !important; color: #ffffff !important; }
+        body.dark-mode .brand-text-lg { color: #2ecc71 !important; }
+        body.dark-mode .brand-text-sm, body.dark-mode .brand-text-sub, body.dark-mode .text-muted { color: #aaa !important; }
+        body.dark-mode .btn-icon-square-light { background: #2a2a2a; border-color: #444; color: #fff; }
+        body.dark-mode .service-card-pastel { background-color: #1e1e1e !important; border-color: #333 !important; }
+        body.dark-mode .service-card-pastel h5 { color: #fff !important; }
+        body.dark-mode .offcanvas-body .nav-link { color: #ddd; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; }
+    </style>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <!-- NAVBAR: GANTI ICON GEMBOK MENJADI ICON RUMAH (MENUJU DASHBOARD) -->
+    <nav class="navbar-white-clean sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="42" height="42" class="me-3">
+                <div>
+                    <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                    <div class="brand-text-lg">KUA Purbalingga</div>
+                    <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn-icon-square-light" title="Kembali ke Dashboard Utama">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <button class="btn-icon-square-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fa-solid fa-bars fs-5"></i> <span class="d-none d-sm-inline"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-title-banner text-center">
+        <div class="container">
+            <h2 class="fw-bold text-white mb-1">PORTAL LAYANAN ONLINE KUA</h2>
+            <h5 class="text-warning fw-semibold mb-0">Kecamatan Purbalingga Kabupaten Purbalingga</h5>
+        </div>
+    </div>
+
+    <!-- KONTEN 10 LAYANAN ONLINE TETAP UTUH SEPERTI SEMULA -->
+    <div class="container pb-5">
+        
+        <div class="d-flex justify-content-between align-items-center mb-4 px-2">
+            <div>
+                <h5 class="fw-bold text-dark mb-1"><i class="fa-solid fa-circle text-success me-2 fs-6"></i> Daftar Layanan Publik KUA</h5>
+                <small class="text-muted">Klik tombol pada kartu layanan di bawah ini untuk mengisi formulir resmi secara online</small>
+            </div>
+        </div>
+
+        <div class="row g-4">
+
+            <!-- 1. DAFTAR NIKAH ONLINE -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-green">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-success"><i class="fa-solid fa-ring"></i></div>
+                            <span class="badge-category badge-green">Pernikahan</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Pendaftaran Nikah Online</h5>
+                        <p class="text-muted small mb-3">Pendaftaran kehendak nikah secara mandiri melalui portal resmi SIMKAH Kemenag RI.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://simkah4.kemenag.go.id" target="_blank" class="btn btn-success w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-arrow-right-to-bracket me-1"></i> Akses SIMKAH
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. BUKU TAMU DIGITAL -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-yellow">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-dark"><i class="fa-solid fa-book-open-reader"></i></div>
+                            <span class="badge-category badge-yellow">Administrasi</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Buku Tamu Digital</h5>
+                        <p class="text-muted small mb-3">Isi daftar kunjungan masyarakat secara online saat berkunjung ke KUA Purbalingga.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSciQTn3APxV0LrsTXEBcf9Nd3cJHYCHVHz8iRhNzoICceBA7Q/viewform" target="_blank" class="btn btn-warning w-100 fw-bold btn-sm text-dark shadow-sm">
+                            <i class="fa-solid fa-pen-to-square me-1"></i> Isi Buku Tamu
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. REKOMENDASI NIKAH -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-blue">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-primary"><i class="fa-solid fa-file-signature"></i></div>
+                            <span class="badge-category badge-blue">Surat Resmi</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Rekomendasi Nikah</h5>
+                        <p class="text-muted small mb-3">Pengajuan surat rekomendasi nikah bagi warga Purbalingga yang akan menikah di luar kecamatan.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSdm5xSZUFravGTABKeUUERuTJNnpYHWITBS0jnmXJMbJQunbw/viewform" target="_blank" class="btn btn-primary w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Ajukan Rekomendasi
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. DUPLIKAT BUKU NIKAH -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-purple">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle" style="color: #6f42c1;"><i class="fa-solid fa-copy"></i></div>
+                            <span class="badge-category badge-purple">Arsip</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Duplikat Buku Nikah</h5>
+                        <p class="text-muted small mb-3">Layanan penggantian buku nikah yang rusak atau hilang bagi pasangan suami istri.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeTM-mpcJ-QcAaKclT0NyBq3B2IKdPTpmDgWw1LnqsLzvbtQg/viewform" target="_blank" class="btn btn-dark w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-file-arrow-up me-1"></i> Pengajuan Duplikat
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. BIMBINGAN PERKAWINAN (BIMWIN) -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-teal">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle" style="color: #20c997;"><i class="fa-solid fa-people-arrows"></i></div>
+                            <span class="badge-category badge-teal">Bimbingan</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Bimbingan Perkawinan</h5>
+                        <p class="text-muted small mb-3">Pendaftaran kursus calon pengantin (Bimwin) untuk pembekalan keluarga sakinah.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeC99Aw0r5IE1Tx5ZVbgkqHdC_mUrZZooh8MsrwNrnVVv36DQ/viewform?usp=send_form" target="_blank" class="btn btn-success w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-user-graduate me-1"></i> Daftar Bimwin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6. LAYANAN PERWAKAFAN (IWAK SEPAT) -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-orange">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-danger"><i class="fa-solid fa-hand-holding-heart"></i></div>
+                            <span class="badge-category badge-orange">Wakaf</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Layanan Perwakafan (AIW)</h5>
+                        <p class="text-muted small mb-3">Pengurusan Akta Ikrar Wakaf (AIW) tanah atau bangunan keagamaan via IWAK SEPAT.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://lynk.id/iwaksepatkuapbg" target="_blank" class="btn btn-danger w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-file-contract me-1"></i> Pengajuan Wakaf
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7. REGISTRASI ID MASJID / MUSHOLLA -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-blue">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-primary"><i class="fa-solid fa-mosque"></i></div>
+                            <span class="badge-category badge-blue">Kemashlahatan</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">ID Masjid & Musholla</h5>
+                        <p class="text-muted small mb-3">Pengurusan Surat Keterangan / ID Registrasi Masjid dan Musholla di SIMAS Kemenag.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLScnRPa4-BP0YfStLm0h8S31HICv4D2UBcbT9qFU4cF9J1i38A/viewform" target="_blank" class="btn btn-primary w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-id-card me-1"></i> Registrasi Masjid/Musholla
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 8. PENDAFTARAN MAJELIS TA'LIM -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-yellow">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-dark"><i class="fa-solid fa-users"></i></div>
+                            <span class="badge-category badge-yellow">Keagamaan</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Pendaftaran Majelis Ta'lim</h5>
+                        <p class="text-muted small mb-3">Pengajuan pendaftaran dan izin operasional kelompok Majelis Ta'lim di wilayah Purbalingga.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLScEFP3A_0eaB7-BZZ8z_4TYnV2_cYVJHz6Iq5Eux-HP2gHBKg/viewform" target="_blank" class="btn btn-warning w-100 fw-bold btn-sm text-dark shadow-sm">
+                            <i class="fa-solid fa-users-rectangle me-1"></i> Daftar Majelis Ta'lim
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 9. PENDAFTARAN MADRASAH DINIYAH -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-green">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle text-success"><i class="fa-solid fa-school"></i></div>
+                            <span class="badge-category badge-green">Pendidikan</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Madrasah Diniyah (MDT)</h5>
+                        <p class="text-muted small mb-3">Pengajuan registrasi dan pengisian data pendataan Madrasah Diniyah Takmiliyah.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSeOKzUsPLzF8Q2XQ--UQD2RUqPXN9somy945xKX43QGi0L7sA/viewform" target="_blank" class="btn btn-success w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-graduation-cap me-1"></i> Daftar Madin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 10. KONSULTASI KELUARGA SAKINAH (BP4) -->
+            <div class="col-md-4">
+                <div class="service-card-pastel bg-pastel-teal">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <div class="service-icon-circle" style="color: #20c997;"><i class="fa-solid fa-comments"></i></div>
+                            <span class="badge-category badge-teal">Konsultasi</span>
+                        </div>
+                        <h5 class="fw-bold text-dark mb-2">Konsultasi Keluarga</h5>
+                        <p class="text-muted small mb-3">Layanan bimbingan dan konsultasi BP4 untuk ketahanan rumah tangga bermasalah.</p>
+                    </div>
+                    <div>
+                        <hr class="my-2 opacity-25">
+                        <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20Konsultasi%20Keluarga..." target="_blank" class="btn btn-success w-100 fw-bold btn-sm shadow-sm">
+                            <i class="fa-solid fa-headset me-1"></i> Konsultasi Online
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20konsultasi..." target="_blank" class="floating-wa-btn">
+        <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
+    </a>
+
+    <!-- SIDEBAR MENU ASLI DENGAN PILIHAN MENU SEMULA + TOMBOL MODE GELAP -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+                <a class="nav-link" href="kua-update.html"><i class="fa-solid fa-newspaper me-2"></i> KUA Update</a>
+            </nav>
+
+            <div class="pt-3 border-top">
+                <small class="text-uppercase fw-bold text-muted d-block mb-2" style="font-size: 11px; letter-spacing: 0.5px;">Tampilan Portal</small>
+                
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small text-dark">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center">
+                    <small class="text-muted d-block mb-2">Konsultasi Pelayanan KUA</small>
+                    <a href="https://wa.me/6285136666916" target="_blank" class="btn btn-success btn-sm w-100 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const sw = document.getElementById('darkModeSwitch');
+                if (sw) sw.checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

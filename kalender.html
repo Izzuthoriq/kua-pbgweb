@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalender Nikah - KUA Kecamatan Purbalingga</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        .top-bar-green {
+            background-color: #006633;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 0;
+            text-align: center;
+        }
+
+        .navbar-white-clean {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0;
+        }
+
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: #666; text-transform: uppercase; }
+        .brand-text-lg { font-size: 19px; font-weight: 800; line-height: 1.1; color: #006633; }
+        .brand-text-sub { font-size: 12px; color: #555; }
+
+        .btn-icon-square-light {
+            height: 42px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-icon-square-light:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
+        .page-title-banner {
+            background-color: #006633;
+            color: white;
+            padding: 35px 0;
+            margin-bottom: 30px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Tombol Admin di atas */
+        .btn-admin-top {
+            background-color: #198754;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(25, 135, 84, 0.3);
+        }
+        .btn-admin-top:hover { background-color: #146c43; color: white; }
+
+        /* Panel Admin Input / Upload */
+        .admin-box {
+            background: #e8f5e9;
+            border: 2px dashed #006633;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+        }
+
+        /* Styling Kalender Grid */
+        .calendar-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+            border: 1px solid #eaeaea;
+            padding: 25px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 700;
+            color: #006633;
+            padding: 10px 0;
+            font-size: 14px;
+        }
+        .calendar-cell {
+            min-height: 95px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            transition: 0.2s;
+        }
+        .calendar-cell.active-date:hover {
+            border-color: #006633;
+            background: #f1f8f3;
+            cursor: pointer;
+        }
+        .calendar-cell.other-month {
+            background: #ffffff;
+            opacity: 0.3;
+        }
+        .date-number {
+            font-weight: 700;
+            font-size: 13px;
+            color: #333;
+        }
+        
+        /* Badge Jadwal Nikah di Tanggal */
+        .nikah-badge {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 6px;
+            margin-top: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nikah-badge:hover { background-color: #c3e6cb; }
+
+        .floating-wa-btn {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; transition: 0.2s; }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
+
+        /* Dark Mode Styling */
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .calendar-card, body.dark-mode .modal-content { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .brand-text-lg, body.dark-mode .text-kemenag { color: #2ecc71 !important; }
+        body.dark-mode .brand-text-sm, body.dark-mode .brand-text-sub, body.dark-mode .text-muted { color: #aaa !important; }
+        body.dark-mode .btn-icon-square-light { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .calendar-cell { background: #222 !important; border-color: #333 !important; }
+        body.dark-mode .calendar-cell.other-month { background: #181818 !important; opacity: 0.2; }
+        body.dark-mode .date-number { color: #fff !important; }
+        body.dark-mode .admin-box { background-color: #1a2e22 !important; border-color: #2ecc71 !important; color: #fff !important; }
+        body.dark-mode .offcanvas-body .nav-link { color: #ddd !important; }
+        body.dark-mode .offcanvas-body .nav-link:hover, body.dark-mode .offcanvas-body .nav-link.active { background-color: #2a2a2a !important; color: #2ecc71 !important; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+    </style>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <div class="top-bar-green">
+        <div class="container">
+            <i class="fa-solid fa-shield-halved text-warning me-1"></i> Zona Integritas, WBK & WBBM
+        </div>
+    </div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar-white-clean sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="42" height="42" class="me-3">
+                <div>
+                    <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                    <div class="brand-text-lg">KUA Purbalingga</div>
+                    <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn-icon-square-light" title="Kembali ke Dashboard Utama">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <button class="btn-icon-square-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-title-banner text-center">
+        <div class="container">
+            <h2 class="fw-bold text-white mb-1">Jadwal Pelaksanaan Akad Nikah</h2>
+            <h5 class="text-warning fw-semibold mb-0">Kalender Layanan KUA Kecamatan Purbalingga</h5>
+        </div>
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <div class="container pb-5">
+
+        <!-- PANEL ADMIN (TERSEMBUNYI HINGGA LOGIN) -->
+        <div class="admin-box shadow-sm" id="adminFormSection">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold text-kemenag mb-0"><i class="fa-solid fa-calendar-plus me-2"></i>Panel Admin: Input / Upload Jadwal Nikah</h5>
+                <button class="btn btn-sm btn-outline-danger fw-bold" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket me-1"></i> Keluar Admin</button>
+            </div>
+            
+            <ul class="nav nav-pills mb-3" id="adminTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active btn-sm fw-bold" id="manual-tab" data-bs-toggle="pill" data-bs-target="#manualContent" type="button">Input Manual (Per Tanggal)</button>
+                </li>
+                <li class="nav-item ms-2" role="presentation">
+                    <button class="nav-link btn-sm fw-bold" id="upload-tab" data-bs-toggle="pill" data-bs-target="#uploadContent" type="button">Upload File Excel / CSV (Setahun)</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="adminTabContent">
+                <!-- 1. FORM INPUT MANUAL -->
+                <div class="tab-pane fade show active" id="manualContent">
+                    <form id="formInputJadwal" onsubmit="tambahJadwalManual(event)">
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold">Nama Catin (Putra & Putri)</label>
+                                <input type="text" class="form-control form-control-sm" id="inputNama" placeholder="Contoh: Ahmad & Siti" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">Tanggal Akad</label>
+                                <input type="date" class="form-control form-control-sm" id="inputTanggal" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-bold">Waktu / Jam</label>
+                                <input type="text" class="form-control form-control-sm" id="inputWaktu" placeholder="08.00 WIB" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold">Tempat Akad</label>
+                                <input type="text" class="form-control form-control-sm" id="inputTempat" placeholder="Balai Nikah KUA / Rumah" required>
+                            </div>
+                            <div class="col-12 text-end">
+                                <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">
+                                    <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Jadwal Nikah
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- 2. FORM UPLOAD FILE CSV/EXCEL -->
+                <div class="tab-pane fade" id="uploadContent">
+                    <div class="p-3 bg-white rounded-3 border">
+                        <p class="small text-muted mb-2">Upload file berformat <b>.csv</b> berisi data jadwal dari Januari s.d Desember.</p>
+                        <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat</code></p>
+                        <input type="file" class="form-control form-control-sm mb-3" id="fileCsvInput" accept=".csv">
+                        <button type="button" class="btn btn-success btn-sm fw-bold px-4" onclick="prosesUploadFile()">
+                            <i class="fa-solid fa-cloud-arrow-up me-1"></i> Proses & Masukkan Jadwal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HEADER KALENDER: BULAN DI TENGAH, TOMBOL NAVIGASI & ADMIN DI POJOK -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-success btn-sm fw-bold px-3" onclick="ubahBulan(-1)"><i class="fa-solid fa-chevron-left me-1"></i> Bulan Lalu</button>
+            </div>
+
+            <h4 class="fw-bold text-kemenag mb-0 text-center" id="bulanTahunLabel">Januari 2026</h4>
+
+            <div class="d-flex align-items-center gap-2">
+                <button class="btn btn-outline-success btn-sm fw-bold px-3" onclick="ubahBulan(1)">Bulan Depan <i class="fa-solid fa-chevron-right ms-1"></i></button>
+                <button class="btn-admin-top ms-2" onclick="cekStatusLogin()">
+                    <i class="fa-solid fa-lock"></i> Input Jadwal Admin
+                </button>
+            </div>
+        </div>
+
+        <!-- KOTAK KALENDER UTAMA -->
+        <div class="calendar-card">
+            <div class="calendar-grid mb-2">
+                <div class="calendar-day-header">Ahad</div>
+                <div class="calendar-day-header">Senin</div>
+                <div class="calendar-day-header">Selasa</div>
+                <div class="calendar-day-header">Rabu</div>
+                <div class="calendar-day-header">Kamis</div>
+                <div class="calendar-day-header">Jumat</div>
+                <div class="calendar-day-header">Sabtu</div>
+            </div>
+            <div class="calendar-grid" id="calendarDaysContainer">
+                <!-- Tanggal akan digenerate otomatis via JavaScript -->
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MODAL POP-UP DETAIL JADWAL / CATIN -->
+    <div class="modal fade" id="modalDetailJadwal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold fs-6"><i class="fa-solid fa-ring me-2"></i>Detail Informasi Akad Nikah</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="modalDetailBody">
+                    <!-- Detail catin dimuat di sini -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL POP-UP LOGIN ADMIN -->
+    <div class="modal fade" id="modalLoginAdmin" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold fs-6"><i class="fa-solid fa-lock me-2"></i>Login Khusus Admin</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="resetFormLogin()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formLoginAdmin" onsubmit="prosesLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Username</label>
+                            <input type="text" class="form-control form-control-sm" id="adminUser" required autocomplete="off" placeholder="Masukkan username">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Password</label>
+                            <input type="password" class="form-control form-control-sm" id="adminPass" required autocomplete="new-password" placeholder="Masukkan password">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm w-100 fw-bold">Masuk Admin</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20konsultasi..." target="_blank" class="floating-wa-btn">
+        <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
+    </a>
+
+    <!-- SIDEBAR NAVIGASI OFFCANVAS -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="index.html"><i class="fa-solid fa-house me-2"></i> Beranda / Home</a>
+                <a class="nav-link active" href="kalender.html"><i class="fa-solid fa-calendar-days me-2"></i> Kalender Nikah</a>
+                <a class="nav-link" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+            </nav>
+
+            <div class="pt-3 border-top">
+                <small class="text-uppercase fw-bold text-muted d-block mb-2" style="font-size: 11px; letter-spacing: 0.5px;">Tampilan Portal</small>
+                
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small text-dark">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center dark-mode-box">
+                    <small class="text-muted d-block mb-2">Konsultasi Pelayanan KUA</small>
+                    <a href="https://wa.me/6285136666916" target="_blank" class="btn btn-success btn-sm w-100 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-kemenag text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="small text-white-50 mb-0">&copy; 2026 KUA Kecamatan Purbalingga. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const ADMIN_USER = "adminkuapbg";
+        const ADMIN_PASS = "kuahebat2026";
+
+        let tahunAktif = 2026;
+        let bulanAktif = 7; // Agustus 2026 (0 = Jan, 7 = Ags)
+        const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        let defaultJadwal = [
+            { tanggal: "2026-08-15", nama: "Ahmad & Siti", waktu: "08.00 WIB", tempat: "Balai Nikah KUA Purbalingga" },
+            { tanggal: "2026-08-20", nama: "Rian & Dewi", waktu: "10.00 WIB", tempat: "Kediaman Pengantin Wanita" }
+        ];
+
+        function normalisasiTanggal(tglStr) {
+            if (!tglStr) return "";
+            tglStr = tglStr.trim();
+            // Jika format DD/MM/YYYY atau DD-MM-YYYY
+            if (tglStr.includes('/') || (tglStr.split('-')[0].length === 2 && tglStr.split('-')[2]?.length === 4)) {
+                let parts = tglStr.split(/[\/\-]/);
+                if (parts.length === 3) {
+                    let d = parts[0].padStart(2, '0');
+                    let m = parts[1].padStart(2, '0');
+                    let y = parts[2];
+                    return `${y}-${m}-${d}`;
+                }
+            }
+            return tglStr; // Sudah YYYY-MM-DD
+        }
+
+        function renderKalender() {
+            const container = document.getElementById("calendarDaysContainer");
+            const labelBulan = document.getElementById("bulanTahunLabel");
+            container.innerHTML = "";
+            labelBulan.innerText = `${namaBulan[bulanAktif]} ${tahunAktif}`;
+
+            let firstDay = new Date(tahunAktif, bulanAktif, 1).getDay();
+            let totalDays = new Date(tahunAktif, bulanAktif + 1, 0).getDate();
+            let prevTotalDays = new Date(tahunAktif, bulanAktif, 0).getDate();
+
+            let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
+            let isLogin = sessionStorage.getItem("admin_logged_in") === "true";
+
+            // Hari bulan sebelumnya
+            for (let i = firstDay - 1; i >= 0; i--) {
+                let d = prevTotalDays - i;
+                container.innerHTML += `<div class="calendar-cell other-month"><span class="date-number">${d}</span></div>`;
+            }
+
+            // Hari bulan aktif
+            for (let day = 1; day <= totalDays; day++) {
+                let bulanStr = String(bulanAktif + 1).padStart(2, '0');
+                let dayStr = String(day).padStart(2, '0');
+                let tglFormat = `${tahunAktif}-${bulanStr}-${dayStr}`;
+
+                let matchedJadwal = jadwalList.filter(j => normalisasiTanggal(j.tanggal) === tglFormat);
+                let badgeHTML = "";
+
+                matchedJadwal.forEach((j) => {
+                    let globalIndex = jadwalList.findIndex(item => item === j);
+                    let deleteBtn = isLogin ? ` <i class="fa-solid fa-trash text-danger ms-1" onclick="hapusJadwal(event, ${globalIndex})" title="Hapus"></i>` : '';
+                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal('${j.nama}', '${j.tanggal}', '${j.waktu}', '${j.tempat}')"><span><i class="fa-solid fa-ring me-1"></i>${j.nama}</span>${deleteBtn}</div>`;
+                });
+
+                let activeClass = matchedJadwal.length > 0 ? "active-date" : "";
+                container.innerHTML += `
+                    <div class="calendar-cell ${activeClass}">
+                        <span class="date-number">${day}</span>
+                        <div class="mt-auto">${badgeHTML}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function ubahBulan(dir) {
+            bulanAktif += dir;
+            if (bulanAktif > 11) {
+                bulanAktif = 0;
+                tahunAktif++;
+            } else if (bulanAktif < 0) {
+                bulanAktif = 11;
+                tahunAktif--;
+            }
+            renderKalender();
+        }
+
+        function bukaDetailJadwal(nama, tanggal, waktu, tempat) {
+            let body = document.getElementById("modalDetailBody");
+            body.innerHTML = `
+                <p class="mb-2"><strong>Nama Catin:</strong> <span class="text-success fw-bold">${nama}</span></p>
+                <p class="mb-2"><strong>Tanggal Akad:</strong> ${tanggal}</p>
+                <p class="mb-2"><strong>Waktu:</strong> ${waktu}</p>
+                <p class="mb-0"><strong>Tempat:</strong> ${tempat}</p>
+            `;
+            new bootstrap.Modal(document.getElementById('modalDetailJadwal')).show();
+        }
+
+        function tambahJadwalManual(e) {
+            e.preventDefault();
+            let nama = document.getElementById("inputNama").value;
+            let tanggal = document.getElementById("inputTanggal").value;
+            let waktu = document.getElementById("inputWaktu").value;
+            let tempat = document.getElementById("inputTempat").value;
+
+            let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
+            jadwalList.push({ nama, tanggal, waktu, tempat });
+            localStorage.setItem("kua_jadwal_nikah", JSON.stringify(jadwalList));
+
+            document.getElementById("formInputJadwal").reset();
+            renderKalender();
+            alert("Berhasil! Jadwal nikah berhasil ditambahkan ke kalender.");
+        }
+
+        function prosesUploadFile() {
+            let fileInput = document.getElementById("fileCsvInput");
+            if (fileInput.files.length === 0) {
+                alert("Pilih file CSV terlebih dahulu!");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let reader = new FileReader();
+            reader.onload = function(e) {
+                let text = e.target.result;
+                let lines = text.split("\n");
+                let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
+
+                let count = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    let row = lines[i].split(",");
+                    if (row.length >= 4) {
+                        let tanggal = normalisasiTanggal(row[0].trim());
+                        let nama = row[1].trim();
+                        let waktu = row[2].trim();
+                        let tempat = row[3].trim();
+                        if (tanggal && nama) {
+                            jadwalList.push({ tanggal, nama, waktu, tempat });
+                            count++;
+                        }
+                    }
+                }
+
+                localStorage.setItem("kua_jadwal_nikah", JSON.stringify(jadwalList));
+                renderKalender();
+                alert(`Berhasil! ${count} data jadwal nikah dari file berhasil diimpor ke kalender.`);
+            };
+            reader.readAsText(file);
+        }
+
+        function hapusJadwal(e, index) {
+            e.stopPropagation();
+            if (confirm("Yakin ingin menghapus jadwal nikah ini?")) {
+                let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
+                jadwalList.splice(index, 1);
+                localStorage.setItem("kua_jadwal_nikah", JSON.stringify(jadwalList));
+                renderKalender();
+            }
+        }
+
+        function cekStatusLogin() {
+            let isLogin = sessionStorage.getItem("admin_logged_in");
+            if (isLogin === "true") {
+                document.getElementById("adminFormSection").style.display = "block";
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.getElementById("formLoginAdmin").reset();
+                new bootstrap.Modal(document.getElementById('modalLoginAdmin')).show();
+            }
+        }
+
+        function prosesLogin(e) {
+            e.preventDefault();
+            let u = document.getElementById("adminUser").value;
+            let p = document.getElementById("adminPass").value;
+
+            if (u === ADMIN_USER && p === ADMIN_PASS) {
+                sessionStorage.setItem("admin_logged_in", "true");
+                bootstrap.Modal.getInstance(document.getElementById('modalLoginAdmin')).hide();
+                document.getElementById("adminFormSection").style.display = "block";
+                renderKalender();
+                alert("Login Berhasil! Panel Admin Kalender aktif.");
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                alert("Username atau Password salah!");
+                document.getElementById("adminPass").value = "";
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem("admin_logged_in");
+            document.getElementById("adminFormSection").style.display = "none";
+            renderKalender();
+            alert("Anda telah keluar dari mode admin.");
+        }
+
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            renderKalender();
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const sw = document.getElementById('darkModeSwitch');
+                if (sw) sw.checked = true;
+            }
+            if (sessionStorage.getItem("admin_logged_in") === "true") {
+                document.getElementById("adminFormSection").style.display = "block";
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Organisasi - KUA Kecamatan Purbalingga</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        .top-bar-green {
+            background-color: #006633;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 8px 0;
+            text-align: center;
+        }
+
+        .navbar-white-clean {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0;
+        }
+
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: #666; text-transform: uppercase; }
+        .brand-text-lg { font-size: 19px; font-weight: 800; line-height: 1.1; color: #006633; }
+        .brand-text-sub { font-size: 12px; color: #555; }
+
+        .btn-icon-square-light {
+            height: 42px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-icon-square-light:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
+        .page-title-banner {
+            background-color: #006633;
+            color: white;
+            padding: 35px 0;
+            margin-bottom: 40px;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        /* Styling Bagan & Garis Hirarki */
+        .org-tree-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .org-badge-title {
+            background-color: #e8f5e9;
+            color: #006633;
+            border: 1px solid #c3e6cb;
+            padding: 8px 22px;
+            border-radius: 30px;
+            font-weight: 700;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+            margin-bottom: 25px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .org-card-box {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+            border: 1px solid #eaeaea;
+            width: 100%;
+            transition: all 0.3s ease;
+            position: relative;
+            text-align: left;
+        }
+        .org-card-box:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border-color: #006633;
+        }
+
+        .org-avatar-box {
+            width: 50px;
+            height: 50px;
+            background: #e8f5e9;
+            color: #006633;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .org-role-tag {
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .tag-kepala { background: #d4edda; color: #155724; }
+        .tag-penghulu { background: #cce5ff; color: #004085; }
+        .tag-penyuluh { background: #fff3cd; color: #856404; }
+        .tag-admin { background: #e2e3e5; color: #383d41; }
+        .tag-lainnya { background: #f8d7da; color: #721c24; }
+        .tag-penjaga { background: #d1ecf1; color: #0c5460; }
+
+        /* Garis Penghubung Hirarki */
+        .tree-line-vertical {
+            width: 2px;
+            height: 35px;
+            background-color: #006633;
+            margin: 0 auto;
+        }
+
+        .floating-wa-btn {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; transition: 0.2s; }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
+
+        /* --- DARK MODE STYLING STRUKTUR YANG DISEMPURNAKAN --- */
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .navbar-white-clean, 
+        body.dark-mode .offcanvas, 
+        body.dark-mode .modal-content,
+        body.dark-mode .org-card-box { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        
+        body.dark-mode .brand-text-lg, 
+        body.dark-mode .text-kemenag,
+        body.dark-mode h4, body.dark-mode h5, body.dark-mode h6 { color: #2ecc71 !important; }
+
+        body.dark-mode .brand-text-sm, 
+        body.dark-mode .brand-text-sub, 
+        body.dark-mode .text-muted { color: #aaa !important; }
+
+        body.dark-mode .btn-icon-square-light { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .offcanvas-body .nav-link { color: #ddd !important; }
+        body.dark-mode .offcanvas-body .nav-link:hover, body.dark-mode .offcanvas-body .nav-link.active { background-color: #2a2a2a !important; color: #2ecc71 !important; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .org-badge-title { background-color: #1a2e22 !important; color: #2ecc71 !important; border-color: #2ecc71 !important; }
+        body.dark-mode .org-avatar-box { background-color: #2a2a2a !important; color: #2ecc71 !important; }
+    </style>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <!-- NAVBAR: IKON RUMAH & MENU -->
+    <nav class="navbar-white-clean sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="42" height="42" class="me-3">
+                <div>
+                    <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                    <div class="brand-text-lg">KUA Purbalingga</div>
+                    <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn-icon-square-light" title="Kembali ke Dashboard Utama">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <button class="btn-icon-square-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-title-banner text-center">
+        <div class="container">
+            <h2 class="fw-bold text-white mb-1">Struktur Organisasi KUA Purbalingga</h2>
+            <h5 class="text-warning fw-semibold mb-0">Kecamatan Purbalingga Kabupaten Purbalingga</h5>
+        </div>
+    </div>
+
+    <!-- STRUKTUR BAGAN HIRARKI DENGAN DATA SESUAI FOTO PAPAN -->
+    <div class="container pb-5">
+        <div class="org-tree-container" id="mainOrgContainer">
+
+            <!-- 1. KEPALA KUA -->
+            <div class="org-badge-title"><i class="fa-solid fa-user text-success"></i> PIMPINAN KUA</div>
+            <div class="row justify-content-center w-100 mb-2">
+                <div class="col-md-6 col-lg-5">
+                    <div class="org-card-box border-success border-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-kepala">Kepala KUA Purbalingga</span>
+                                <h5 class="fw-bold mb-1">Muthohir, S.Pd.I</h5>
+                                <small class="text-muted d-block font-monospace" style="font-size: 12px;">NIP.  197206131993031003</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+            <!-- 2. TATA USAHA -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-briefcase text-success"></i> TATA USAHA</div>
+            <div class="row justify-content-center w-100 mb-2">
+                <div class="col-md-6 col-lg-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-lainnya">Pengolah Data dan Informasi</span>
+                                <h6 class="fw-bold mb-1">Bambang Sutriono, S.A.P</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 197610102009011014</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+            <!-- 3. PENGHULU -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-users text-success"></i> PENGHULU</div>
+            <div class="row g-4 justify-content-center w-100 mb-2">
+                <div class="col-md-4">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                <h6 class="fw-bold mb-1">Abdul Latip, S.Ag</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 197207232009011004</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                <h6 class="fw-bold mb-1">Izzutthoriqulhaq, S.Ag</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 200004082025051003</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                <h6 class="fw-bold mb-1">Syafiq Ni'am, S.Ag</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 200009202025051009</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+            <!-- 4. PENYULUH AGAMA ISLAM -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-users text-success"></i> PENYULUH AGAMA ISLAM</div>
+            <div class="row g-4 justify-content-center w-100 mb-2">
+                <div class="col-md-6 col-lg-3">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                <h6 class="fw-bold mb-1" style="font-size: 13px;">Sudirman, S.Kom.I</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 10px;">NIP. 197109142023211003</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                <h6 class="fw-bold mb-1" style="font-size: 13px;">Siti Suwarti, S.Ag</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 10px;">NIP. 197301022009012004</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                <h6 class="fw-bold mb-1" style="font-size: 13px;">Sri Agustianingsih, S.Kom.I</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 10px;">NIP. 197008123023212003</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                <h6 class="fw-bold mb-1" style="font-size: 13px;">Arin Hidayat, S.H.I</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 10px;">NIP. 198501082025211009</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+             <!-- 5. PENGOLAH DATA DAN INFORMASI -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-users text-success"></i> PENGOLAH DATA DAN INFORMASI</div>
+            <div class="row g-4 justify-content-center w-100 mb-2">
+                <div class="col-md-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-admin">Pengolah Data</span>
+                                <h6 class="fw-bold mb-1">Miftakhur Rohmah, S.Ag</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 197411172014112001</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-admin">Pengolah Data</span>
+                                <h6 class="fw-bold mb-1">Bambang Sutriono, S.A.P</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 197610102009011014</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+            <!-- 6. PENGADMINISTRASI PERKANTORAN -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-users text-success"></i> PENGADMINISTRASI PERKANTORAN</div>
+            <div class="row g-4 justify-content-center w-100 mb-2">
+                <div class="col-md-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-admin">Administrasi</span>
+                                <h6 class="fw-bold mb-1">Sumiyati</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 197003152007012033</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-admin">Administrasi</span>
+                                <h6 class="fw-bold mb-1">Agus Mustaqim</h6>
+                                <small class="text-muted d-block font-monospace" style="font-size: 11px;">NIP. 198808152025211016</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tree-line-vertical"></div>
+
+            <!-- 7. PENJAGA MALAM -->
+            <div class="org-badge-title mt-3"><i class="fa-solid fa-shield-halved text-success"></i> KEAMANAN & KETERTIBAN</div>
+            <div class="row justify-content-center w-100">
+                <div class="col-md-6 col-lg-5">
+                    <div class="org-card-box">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                            <div>
+                                <span class="org-role-tag tag-penjaga">Penjaga Malam</span>
+                                <h6 class="fw-bold mb-1">Supono</h6>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20konsultasi..." target="_blank" class="floating-wa-btn">
+        <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
+    </a>
+
+    <!-- SIDEBAR NAVIGASI OFFCANVAS DENGAN MODE GELAP -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link active" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+                <a class="nav-link" href="kua-update.html"><i class="fa-solid fa-newspaper me-2"></i> KUA Update</a>
+            </nav>
+
+            <div class="pt-3 border-top">
+                <small class="text-uppercase fw-bold text-muted d-block mb-2" style="font-size: 11px; letter-spacing: 0.5px;">Tampilan Portal</small>
+                
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small text-dark">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center dark-mode-box">
+                    <small class="text-muted d-block mb-2">Konsultasi Pelayanan KUA</small>
+                    <a href="https://wa.me/6285136666916" target="_blank" class="btn btn-success btn-sm w-100 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-kemenag text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="small text-white-50 mb-0">&copy; 2026 KUA Kecamatan Purbalingga. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Cek tema mode gelap yang tersimpan
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const sw = document.getElementById('darkModeSwitch');
+                if (sw) sw.checked = true;
+            }
+        });
+    </script>
+</body>
+</html>

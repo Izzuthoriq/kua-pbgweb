@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KUA Purbalingga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        .hero-wrapper {
+            position: relative;
+            min-height: 100vh;
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.75)), url('img/gedung-kua.jpeg');
+            background-size: cover;
+            background-position: center;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .header-shadow-bar {
+            background: linear-gradient(to bottom, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.45) 70%, transparent 100%);
+            padding-top: 20px;
+            padding-bottom: 25px;
+        }
+
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: rgba(255, 255, 255, 0.85); text-transform: uppercase; }
+        .brand-text-lg { font-size: 20px; font-weight: 800; line-height: 1.1; color: #ffffff; }
+        .brand-text-sub { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
+
+        .btn-icon-square {
+            width: 44px;
+            height: 44px;
+            background: rgba(20, 20, 20, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+        .btn-icon-square:hover {
+            background: rgba(40, 40, 40, 0.85);
+            color: #ffc107;
+            transform: translateY(-2px);
+        }
+
+        .badge-tagline {
+            background: rgba(25, 135, 84, 0.85);
+            backdrop-filter: blur(6px);
+            color: #ffffff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 6px 14px;
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .hero-title-main {
+            font-size: 2.8rem;
+            font-weight: 800;
+            line-height: 1.2;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 18, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 16px;
+            padding: 24px;
+            color: #ffffff;
+        }
+
+        .glass-sub-box {
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 12px 16px;
+        }
+
+        .btn-prosedur-pill {
+            border-radius: 50px;
+            font-weight: 600;
+            padding: 8px 20px;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+            border: none;
+            color: white;
+        }
+        .btn-prosedur-pill:hover { transform: translateY(-2px); opacity: 0.9; color: white; }
+        .btn-prosedur-pill.active { outline: 3px solid #ffc107; font-weight: 700; }
+
+        .pill-orange { background-color: #e67e22; }
+        .pill-teal { background-color: #1abc9c; }
+        .pill-blue { background-color: #3498db; }
+        .pill-purple { background-color: #9b59b6; }
+        .pill-red { background-color: #e74c3c; }
+        .pill-darkteal { background-color: #16a085; }
+        .pill-brown { background-color: #d35400; }
+
+        .prosedur-info-card {
+            background: #fffdf5;
+            border: 2px solid #006633;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.06);
+        }
+        .inner-info-card { background: #ffffff; border-radius: 12px; border: 1px solid #e2e8f0; padding: 20px; }
+        .step-badge { background-color: #006633; color: #ffffff; font-weight: 700; padding: 4px 12px; border-radius: 20px; font-size: 13px; display: inline-block; margin-bottom: 10px; }
+        .custom-list-step li { margin-bottom: 8px; line-height: 1.6; }
+
+        .card-menu {
+            transition: 0.3s;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            height: 100%;
+            border-top: 4px solid #006633;
+        }
+        .card-menu:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+        }
+
+        .section-kalender-wrapper {
+            background: linear-gradient(135deg, #f4f9f5 0%, #e8f5e9 100%);
+            border-top: 3px solid #c8e6c9;
+            border-bottom: 3px solid #c8e6c9;
+        }
+
+        .calendar-card {
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 6px 20px rgba(0,102,51,0.08);
+            border: 1px solid #d4edda;
+            padding: 25px;
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 8px;
+        }
+        .calendar-day-header {
+            text-align: center;
+            font-weight: 700;
+            color: #006633;
+            padding: 10px 0;
+            font-size: 14px;
+            background: #f1f8f3;
+            border-radius: 8px;
+        }
+        .calendar-cell {
+            min-height: 95px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            position: relative;
+            transition: 0.2s;
+        }
+        .calendar-cell.active-date:hover {
+            border-color: #006633;
+            background: #f1f8f3;
+            cursor: pointer;
+        }
+        .calendar-cell.other-month {
+            background: #f8f9fa;
+            opacity: 0.3;
+        }
+        .date-number {
+            font-weight: 700;
+            font-size: 13px;
+            color: #333;
+        }
+        .nikah-badge {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 3px 6px;
+            border-radius: 6px;
+            margin-top: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .nikah-badge:hover { background-color: #c3e6cb; }
+
+        /* Slider Berita Dashboard */
+        .berita-carousel-wrap {
+            position: relative;
+        }
+        .berita-card-item {
+            background: #ffffff;
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+            border: 1px solid #e2e8f0;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+        .berita-card-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 22px rgba(0,102,51,0.12);
+            border-color: #006633;
+        }
+        .berita-card-img {
+            width: 100%;
+            height: 165px;
+            object-fit: cover;
+        }
+        .berita-badge {
+            display: inline-block;
+            background: rgba(0, 102, 51, 0.1);
+            color: #006633;
+            font-size: 11px;
+            font-weight: 700;
+            padding: 3px 10px;
+            border-radius: 20px;
+            margin-bottom: 8px;
+        }
+        .berita-excerpt {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-align: justify;
+        }
+        .nav-arrow-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            border: 1px solid #d1e7dd;
+            background: #ffffff;
+            color: #006633;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .nav-arrow-btn:hover:not(:disabled) {
+            background: #006633;
+            color: #ffffff;
+        }
+        .nav-arrow-btn:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+        .nav-arrow-prev { left: -16px; }
+        .nav-arrow-next { right: -16px; }
+
+        @media (max-width: 767.98px) {
+            .nav-arrow-prev { left: 4px; }
+            .nav-arrow-next { right: 4px; }
+        }
+
+        .floating-wa-btn {
+            position: fixed;
+            bottom: 45px;
+            left: 25px;
+            background-color: #25d366;
+            color: white;
+            border-radius: 50px;
+            padding: 12px 22px;
+            font-weight: 700;
+            font-size: 15px;
+            box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
+            z-index: 1050;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .floating-wa-btn:hover {
+            background-color: #20ba5a;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link {
+            color: #333333;
+            font-weight: 600;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 6px;
+            transition: 0.2s;
+        }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active {
+            background-color: #e8f5e9;
+            color: #006633;
+        }
+
+        .admin-box {
+            background: #ffffff;
+            border: 2px dashed #006633;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 30px;
+            display: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .btn-admin-top {
+            background-color: #198754;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(25, 135, 84, 0.3);
+        }
+        .btn-admin-top:hover { background-color: #146c43; color: white; }
+
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .offcanvas,
+        body.dark-mode .card-menu,
+        body.dark-mode .calendar-card,
+        body.dark-mode .prosedur-info-card,
+        body.dark-mode .inner-info-card,
+        body.dark-mode .berita-card-item,
+        body.dark-mode .modal-content { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .text-kemenag,
+        body.dark-mode .card-menu h5,
+        body.dark-mode .calendar-day-header { color: #2ecc71 !important; }
+        body.dark-mode .text-muted { color: #aaa !important; }
+        body.dark-mode .calendar-cell { background: #222 !important; border-color: #333 !important; color: #fff !important; }
+        body.dark-mode .calendar-cell.other-month { background: #181818 !important; opacity: 0.2; }
+        body.dark-mode .date-number { color: #fff !important; }
+        body.dark-mode .bg-light { background-color: #1a1a1a !important; color: #fff !important; }
+        body.dark-mode section.bg-white, body.dark-mode section.bg-light { background-color: #121212 !important; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+    </style>
+</head>
+<body>
+
+    <!-- HERO SECTION -->
+    <div class="hero-wrapper">
+        <div class="header-shadow-bar">
+            <div class="container d-flex justify-content-between align-items-center">
+                <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                    <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="46" height="46" class="me-3">
+                    <div>
+                        <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                        <div class="brand-text-lg">KUA Purbalingga</div>
+                        <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                    </div>
+                </a>
+
+                <div class="d-flex gap-2">
+                    <button class="btn-icon-square" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                        <i class="fa-solid fa-bars fs-5"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="container py-4 my-auto">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-12 text-center text-lg-start mb-2">
+                    <div class="badge-tagline mb-3">
+                        <i class="fa-solid fa-circle text-warning fs-6" style="font-size: 8px !important;"></i>
+                        Publik Terintegrasi dan Moderen
+                    </div>
+                    <h1 class="hero-title-main mb-3">
+                        Selamat Datang di Media Informasi <br> <span class="text-warning">KUA Purbalingga</span> <br>Kabupaten Purbalingga
+                    </h1>
+                    <p class="lead text-light opacity-90 fs-6 max-w-700">
+                        Menghadirkan pelayanan pencatatan nikah, bimbingan keluarga sakinah, kemasjidan, hingga pengelolaan wakaf yang transparan, mudah, dan akuntabel bagi masyarakat Kecamatan Purbalingga.
+                    </p>
+                </div>
+
+                <div class="col-md-7">
+                    <div class="glass-card h-100">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="fa-solid fa-circle-info text-warning fs-5"></i>
+                            <span class="fw-bold small text-uppercase tracking-wider">TRANSPARANSI BIAYA NIKAH RESMI (PP NO. 59/2018)</span>
+                        </div>
+                        <p class="small text-light opacity-75 mb-3">
+                            Pelayanan akuntabel, bebas gratifikasi, dan pungutan liar di lingkungan KUA Kecamatan Purbalingga.
+                        </p>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <div class="glass-sub-box">
+                                    <small class="d-block text-light opacity-75">Akad di Balai KUA:</small>
+                                    <div class="fs-4 fw-bold text-warning">Rp 0,-</div>
+                                    <small class="text-success fw-bold">(GRATIS / Jam Kerja)</small>
+                                </div>
+                            </div>
+                            <div class="col-sm-6">
+                                <div class="glass-sub-box">
+                                    <small class="d-block text-light opacity-75">Di Luar KUA / Hari Libur:</small>
+                                    <div class="fs-4 fw-bold text-white">Rp 600.000,-</div>
+                                    <small class="text-light opacity-75">Setor via Bank Kas Negara</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-5">
+                    <div class="glass-card h-100 d-flex flex-column justify-content-between">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-3">
+                                <i class="fa-regular fa-clock text-warning fs-5"></i>
+                                <span class="fw-bold small text-uppercase">Jam Layanan Kantor</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center mb-2 pb-2 border-bottom border-secondary border-opacity-50">
+                                <span class="small">Senin - Kamis</span>
+                                <span class="fw-bold text-warning">07:30 - 16:00 WIB</span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="small">Jumat</span>
+                                <span class="fw-bold text-warning">07:30 - 16:30 WIB</span>
+                            </div>
+                        </div>
+                        <div class="mt-3 pt-2 border-top border-secondary border-opacity-50 small text-light opacity-75">
+                            <i class="fa-solid fa-bullhorn text-warning me-1"></i> Pendaftaran pernikahan diimbau diajukan paling lambat <b>10 hari kerja</b> sebelum akad.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="pb-3 text-center text-light opacity-50 small">
+            <i class="fa-solid fa-chevron-down animate-bounce"></i>
+        </div>
+    </div>
+
+    <!-- SEKSI 1: MENU UTAMA -->
+    <section class="py-5 bg-light border-bottom">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-kemenag">Menu Utama Pelayanan</h3>
+                <p class="text-muted">Pilih menu di bawah ini untuk mengakses layanan yang Anda butuhkan</p>
+            </div>
+
+            <div class="row g-3 text-center">
+                <div class="col-lg-4 col-md-6">
+                    <a href="layanan-online.html" class="card card-menu p-3 shadow-sm bg-white d-flex flex-column justify-content-center">
+                        <div class="card-body">
+                            <i class="fa-solid fa-laptop-code fa-3x text-kemenag mb-3"></i>
+                            <h5 class="fw-bold text-dark">Layanan Online</h5>
+                            <p class="text-muted small mb-0">SIMKAH, rekomendasi nikah, duplikat buku nikah, wakaf, dll.</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <a href="prosedur.html" class="card card-menu p-3 shadow-sm bg-white d-flex flex-column justify-content-center">
+                        <div class="card-body">
+                            <i class="fa-solid fa-book-quran fa-3x text-kemenag mb-3"></i>
+                            <h5 class="fw-bold text-dark">Prosedur Keagamaan</h5>
+                            <p class="text-muted small mb-0">Panduan lengkap & persyaratan layanan nikah, wakaf, & zakat.</p>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="col-lg-4 col-md-6">
+                    <a href="https://sites.google.com/view/datakuapurbalingga/beranda" target="_blank" class="card card-menu p-3 shadow-sm bg-white d-flex flex-column justify-content-center">
+                        <div class="card-body">
+                            <i class="fa-solid fa-chart-pie fa-3x text-kemenag mb-3"></i>
+                            <h5 class="fw-bold text-dark">Data KUA</h5>
+                            <p class="text-muted small mb-0">Akses portal informasi data, statistik, dan rekapitulasi layanan.</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEKSI 2: KALENDER NIKAH -->
+    <section class="py-5 section-kalender-wrapper" id="kalenderSection">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-kemenag mb-1">Jadwal Pelaksanaan Akad Nikah</h3>
+                <p class="text-muted">Kalender Layanan KUA Kecamatan Purbalingga</p>
+                <div class="mx-auto bg-warning" style="height: 3px; width: 60px; border-radius: 2px;"></div>
+            </div>
+
+            <div class="admin-box shadow-sm" id="adminFormSection">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold text-kemenag mb-0"><i class="fa-solid fa-calendar-plus me-2"></i>Panel Admin: Input / Upload Jadwal Nikah</h5>
+                    <button class="btn btn-sm btn-outline-danger fw-bold" onclick="logoutAdmin()"><i class="fa-solid fa-right-from-bracket me-1"></i> Keluar Admin</button>
+                </div>
+
+                <ul class="nav nav-pills mb-3" id="adminTab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button class="nav-link active btn-sm fw-bold" id="manual-tab" data-bs-toggle="pill" data-bs-target="#manualContent" type="button">Input Manual (Per Tanggal)</button>
+                    </li>
+                    <li class="nav-item ms-2" role="presentation">
+                        <button class="nav-link btn-sm fw-bold" id="upload-tab" data-bs-toggle="pill" data-bs-target="#uploadContent" type="button">Upload File Excel / CSV (Setahun)</button>
+                    </li>
+                </ul>
+
+                <div class="tab-content" id="adminTabContent">
+                    <div class="tab-pane fade show active" id="manualContent">
+                        <form id="formInputJadwal" onsubmit="tambahJadwalManual(event)">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-bold">Nama Catin (Putra & Putri)</label>
+                                    <input type="text" class="form-control form-control-sm" id="inputNama" placeholder="Contoh: Ahmad & Siti" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold">Tanggal Akad</label>
+                                    <input type="date" class="form-control form-control-sm" id="inputTanggal" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label small fw-bold">Waktu / Jam</label>
+                                    <select class="form-select form-select-sm" id="inputWaktu" required>
+                                        <option value="" selected disabled>Pilih Jam</option>
+                                        <option value="07.00 WIB">07.00 WIB</option>
+                                        <option value="08.00 WIB">08.00 WIB</option>
+                                        <option value="09.00 WIB">09.00 WIB</option>
+                                        <option value="10.00 WIB">10.00 WIB</option>
+                                        <option value="11.00 WIB">11.00 WIB</option>
+                                        <option value="13.00 WIB">13.00 WIB</option>
+                                        <option value="14.00 WIB">14.00 WIB</option>
+                                        <option value="15.00 WIB">15.00 WIB</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label small fw-bold">Tempat Akad</label>
+                                    <input type="text" class="form-control form-control-sm" id="inputTempat" placeholder="Balai Nikah KUA / Rumah" required>
+                                </div>
+                                <div class="col-12 text-end">
+                                    <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">
+                                        <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Jadwal Nikah
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="tab-pane fade" id="uploadContent">
+                        <div class="p-3 bg-white rounded-3 border">
+                            <p class="small text-muted mb-2">Upload file berformat <b>.csv</b> berisi data jadwal dari Januari s.d Desember.</p>
+                            <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat</code></p>
+                            <input type="file" class="form-control form-control-sm mb-3" id="fileCsvInput" accept=".csv">
+                            <button type="button" class="btn btn-success btn-sm fw-bold px-4" onclick="prosesUploadFile()">
+                                <i class="fa-solid fa-cloud-arrow-up me-1"></i> Proses & Masukkan Jadwal
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm bg-white" onclick="ubahBulan(-1)"><i class="fa-solid fa-chevron-left me-1"></i> Bulan Lalu</button>
+                </div>
+
+                <h4 class="fw-bold text-kemenag mb-0 text-center" id="bulanTahunLabel">Agustus 2026</h4>
+
+                <div class="d-flex align-items-center gap-2">
+                    <button class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm bg-white" onclick="ubahBulan(1)">Bulan Depan <i class="fa-solid fa-chevron-right ms-1"></i></button>
+                    <button class="btn-admin-top ms-2" onclick="cekStatusLogin()">
+                        <i class="fa-solid fa-lock"></i> Input Jadwal Admin
+                    </button>
+                </div>
+            </div>
+
+            <div class="calendar-card">
+                <div class="calendar-grid mb-2">
+                    <div class="calendar-day-header">Ahad</div>
+                    <div class="calendar-day-header">Senin</div>
+                    <div class="calendar-day-header">Selasa</div>
+                    <div class="calendar-day-header">Rabu</div>
+                    <div class="calendar-day-header">Kamis</div>
+                    <div class="calendar-day-header">Jumat</div>
+                    <div class="calendar-day-header">Sabtu</div>
+                </div>
+                <div class="calendar-grid" id="calendarDaysContainer"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEKSI 3: PROSEDUR LAYANAN -->
+    <section class="py-5 bg-white border-bottom">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-kemenag mb-1">PROSEDUR LAYANAN KUA</h3>
+                <p class="text-muted">KUA KECAMATAN PURBALINGGA</p>
+                <div class="mx-auto bg-warning" style="height: 3px; width: 60px; border-radius: 2px;"></div>
+            </div>
+
+            <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+                <button class="btn btn-prosedur-pill pill-orange active" onclick="showInfo('persyaratan', this)">
+                    <i class="fa-solid fa-file-contract me-1"></i> Persyaratan Nikah
+                </button>
+                <button class="btn btn-prosedur-pill pill-teal" onclick="showInfo('daftar-online', this)">
+                    <i class="fa-solid fa-laptop me-1"></i> Alur Daftar Online
+                </button>
+                <button class="btn btn-prosedur-pill pill-blue" onclick="showInfo('daftar-offline', this)">
+                    <i class="fa-solid fa-building me-1"></i> Alur Daftar Offline
+                </button>
+                <button class="btn btn-prosedur-pill pill-purple" onclick="showInfo('buku-pengganti', this)">
+                    <i class="fa-solid fa-book-open me-1"></i> Buku Nikah Pengganti
+                </button>
+                <button class="btn btn-prosedur-pill pill-red" onclick="showInfo('surat-rekomendasi', this)">
+                    <i class="fa-solid fa-file-signature me-1"></i> Surat Rekomendasi Nikah
+                </button>
+                <button class="btn btn-prosedur-pill pill-darkteal" onclick="showInfo('legalisasi', this)">
+                    <i class="fa-solid fa-stamp me-1"></i> Legalisasi Nikah
+                </button>
+                <button class="btn btn-prosedur-pill pill-brown" onclick="showInfo('nikah-campuran', this)">
+                    <i class="fa-solid fa-globe me-1"></i> Nikah Campuran
+                </button>
+            </div>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-11">
+                    <div class="prosedur-info-card shadow-sm" id="infoContentBox"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SEKSI 4: BERITA TERBARU (3 KARTU PER BARIS + PANAH GESER) -->
+    <section class="py-5 bg-light border-bottom" id="beritaSection">
+        <div class="container">
+            <div class="text-center mb-4">
+                <h3 class="fw-bold text-kemenag mb-1">Berita dan Informasi Terbaru</h3>
+                <p class="text-muted">Publikasi kegiatan dan informasi resmi KUA Purbalingga</p>
+                <div class="mx-auto bg-warning" style="height: 3px; width: 60px; border-radius: 2px;"></div>
+            </div>
+
+            <div class="berita-carousel-wrap px-2 px-md-4">
+                <button type="button" class="nav-arrow-btn nav-arrow-prev" id="btnBeritaPrev" onclick="geserBerita(-1)" title="Berita Sebelumnya">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button type="button" class="nav-arrow-btn nav-arrow-next" id="btnBeritaNext" onclick="geserBerita(1)" title="Berita Berikutnya">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+
+                <div class="row g-4" id="beritaHomeContainer">
+                    <div class="col-12 text-center py-4 text-muted">
+                        <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat berita terbaru...
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="dokumentasi.html" class="btn btn-outline-success btn-sm fw-bold px-4 rounded-pill">
+                    Lihat Semua Dokumentasi & Berita <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-kemenag text-white pt-5 pb-3">
+        <div class="container">
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <h5 class="fw-bold text-warning mb-3">KUA KECAMATAN PURBALINGGA</h5>
+                    <p class="small mb-2"><i class="fa-solid fa-location-dot me-2 text-warning"></i> Jl. Dipokusumo No.12, Purbalingga Lor, Kec. Purbalingga, Kabupaten Purbalingga, Jawa Tengah 53311 <br><span class="text-light opacity-75">(Sebelumnya di Jl. Wiraguna, Purbalingga Kidul)</span></p>
+                    <p class="small mb-2"><i class="fa-solid fa-clock me-2 text-warning"></i> Senin – Kamis: 07.30 – 16.00 WIB<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Jumat: 07.30 – 16.30 WIB<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Sabtu – Minggu: Tutup</p>
+                    <p class="small mb-2"><i class="fa-solid fa-phone me-2 text-warning"></i> Telp: (0281) 896663</p>
+                    <p class="small"><i class="fa-brands fa-whatsapp me-2 text-warning fs-5"></i> WA / HP: +62 851-3666-6916</p>
+                </div>
+                <div class="col-md-3">
+                    <h5 class="fw-bold text-warning mb-3">Media Sosial</h5>
+                    <div class="d-flex flex-column gap-2">
+                        <a href="https://www.instagram.com/kuapurbalingga" target="_blank" class="text-white text-decoration-none small"><i class="fa-brands fa-instagram me-2 text-warning fs-5"></i> Instagram @kuapurbalingga</a>
+                        <a href="https://www.tiktok.com/@kua.purbalingga" class="text-white text-decoration-none small"><i class="fa-brands fa-tiktok me-2 text-warning fs-5"></i> TikTok @kua.purbalingga</a>
+                        <a href="#" class="text-white text-decoration-none small"><i class="fa-brands fa-facebook me-2 text-warning fs-5"></i> Facebook KUA Purbalingga</a>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <h5 class="fw-bold text-warning mb-3">Lokasi Kantor</h5>
+                    <div class="ratio ratio-16x9 rounded overflow-hidden shadow-sm mb-2">
+                        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3956.1l!2d109.36!3d-7.38!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zNsKwMjInNHQuMCJTIDEwOcKwMjInMDUuMCJF!5e0!3m2!1sid!2sid!4v1600000000000!5m2!1sid!2sid" allowfullscreen="" loading="lazy"></iframe>
+                    </div>
+                    <a href="https://maps.app.goo.gl/ymKNP8hk8zMximLUA" target="_blank" class="btn btn-warning text-dark btn-sm w-100 fw-bold">
+                        <i class="fa-solid fa-map-location-dot me-2"></i> Buka Google Maps Lengkap
+                    </a>
+                </div>
+            </div>
+            <hr class="border-light opacity-50">
+            <p class="text-center text-white-50 small mb-0">&copy; 2026 KUA Kecamatan Purbalingga. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- TOMBOL KONSULTASI -->
+    <a href="https://wa.me/6285136666916?text=Halo%20Admin%20KUA%20Purbalingga,%20saya%20ingin%20konsultasi..." target="_blank" class="floating-wa-btn">
+        <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
+    </a>
+
+    <!-- SIDEBAR OFFCANVAS -->
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link active" href="index.html"><i class="fa-solid fa-house me-2"></i> Beranda / Home</a>
+                <a class="nav-link" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+                <a class="nav-link" href="kua-update.html"><i class="fa-solid fa-newspaper me-2"></i> KUA Update</a>
+            </nav>
+
+            <div class="pt-3 border-top">
+                <small class="text-uppercase fw-bold text-muted d-block mb-2" style="font-size: 11px; letter-spacing: 0.5px;">Tampilan Portal</small>
+
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small text-dark">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+
+                <div class="p-3 bg-light rounded-3 text-center dark-mode-box">
+                    <small class="text-muted d-block mb-2">Konsultasi Pelayanan KUA</small>
+                    <a href="https://wa.me/6285136666916" target="_blank" class="btn btn-success btn-sm w-100 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> WhatsApp Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DETAIL JADWAL & LOGIN -->
+    <div class="modal fade" id="modalDetailJadwal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title fw-bold fs-6"><i class="fa-solid fa-ring me-2"></i>Detail Informasi Akad Nikah</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="modalDetailBody"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="modalLoginAdmin" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-sm">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header bg-kemenag text-white">
+                    <h6 class="modal-title fw-bold"><i class="fa-solid fa-lock me-2 text-warning"></i> Login Admin Kalender</h6>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="resetFormLogin()"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="formLoginAdmin" onsubmit="prosesLogin(event)">
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Username</label>
+                            <input type="text" class="form-control form-control-sm" id="adminUser" required placeholder="Masukkan username">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Password</label>
+                            <div class="input-group input-group-sm">
+                                <input type="password" class="form-control" id="adminPass" required placeholder="Masukkan password">
+                                <button class="btn btn-outline-secondary" type="button" id="togglePasswordBtn" onclick="togglePasswordVisibility()">
+                                    <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm w-100 fw-bold">Masuk Admin</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const ADMIN_USER = "admin";
+        const ADMIN_PASS = "admin123";
+
+        let tahunAktif = 2026;
+        let bulanAktif = 0;
+        const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIfaDYpo9Pgyy90Nbj-XgjG4Q8zlDsufN45Q2esEZS_bXgkpJwmZFAxcPx4ksZV_HMFA/exec";
+        const BERITA_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmNi_C79GJaKbvCdeJADH09LIbQOlhW6kKafCb54PtifwhbtdiiaF-t3f2Fv4YhhildQ/exec";
+
+        let globalJadwalList = [];
+        let currentEditRowNumber = null;
+
+        let daftarBeritaHome = [];
+        let beritaStartIndex = 0;
+        const BERITA_PER_PAGE = 3;
+
+        function buatSlug(judul) {
+            return String(judul || "")
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s-]/g, "")
+                .replace(/\s+/g, "-")
+                .replace(/-+/g, "-");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        async function muatBeritaDashboard() {
+            const container = document.getElementById("beritaHomeContainer");
+            try {
+                const res = await fetch(BERITA_SCRIPT_URL);
+                const semuaData = await res.json();
+                daftarBeritaHome = semuaData
+                    .filter(item => item.kategori && item.kategori.toLowerCase().includes("berita"))
+                    .reverse();
+                beritaStartIndex = 0;
+                renderBeritaDashboard();
+            } catch (err) {
+                console.error("Gagal memuat berita:", err);
+                container.innerHTML = `<div class="col-12 text-center text-muted py-4">Belum dapat memuat berita saat ini.</div>`;
+            }
+        }
+
+        function renderBeritaDashboard() {
+            const container = document.getElementById("beritaHomeContainer");
+            const btnPrev = document.getElementById("btnBeritaPrev");
+            const btnNext = document.getElementById("btnBeritaNext");
+
+            if (!daftarBeritaHome || daftarBeritaHome.length === 0) {
+                btnPrev.style.display = "none";
+                btnNext.style.display = "none";
+                container.innerHTML = `<div class="col-12 text-center text-muted py-4">Belum ada berita yang dipublikasikan.</div>`;
+                return;
+            }
+
+            const showArrows = daftarBeritaHome.length > BERITA_PER_PAGE;
+            btnPrev.style.display = showArrows ? "inline-flex" : "none";
+            btnNext.style.display = showArrows ? "inline-flex" : "none";
+            btnPrev.disabled = beritaStartIndex <= 0;
+            btnNext.disabled = beritaStartIndex + BERITA_PER_PAGE >= daftarBeritaHome.length;
+
+            const sliceItems = daftarBeritaHome.slice(beritaStartIndex, beritaStartIndex + BERITA_PER_PAGE);
+            container.innerHTML = "";
+
+            sliceItems.forEach((item) => {
+                const imgHtml = item.gambar
+                    ? `<img src="${item.gambar}" class="berita-card-img" alt="${escapeHtml(item.judul)}">`
+                    : "";
+
+                container.innerHTML += `
+                    <div class="col-md-4">
+                        <div class="berita-card-item" onclick="window.location.href='detail-berita.php?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))">
+                            ${imgHtml}
+                            <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
+                                <div>
+                                    <span class="berita-badge">${escapeHtml(item.kategori)}</span>
+                                    <small class="text-muted d-block mb-1"><i class="fa-regular fa-calendar-days me-1"></i> ${escapeHtml(item.tanggal)}</small>
+                                    <h6 class="fw-bold mb-2">${escapeHtml(item.judul)}</h6>
+                                    <p class="small text-secondary mb-2 berita-excerpt">${escapeHtml(item.deskripsi || "")}</p>
+                                </div>
+                                <div class="pt-2 border-top mt-auto d-flex justify-content-between align-items-center gap-2">
+                                    <span class="text-success fw-semibold small">Baca Berita</span>
+                                    <button type="button" class="btn btn-outline-success btn-sm py-0 px-2" onclick="salinLinkBeritaHome(event, '${escapeHtml(item.judul).replace(/'/g, "\\'")}')" title="Salin Link Berita">
+                                        <i class="fa-solid fa-share-nodes me-1"></i><span class="small">Salin Link</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function salinLinkBeritaHome(e, judul) {
+            if (e) {
+                e.stopPropagation();
+                e.preventDefault();
+            }
+            const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
+            const slug = buatSlug(judul);
+            const url = `${window.location.origin}${dirPath}detail-berita.php?berita=${encodeURIComponent(slug)}`;
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => {
+                    alert("Link berita berhasil disalin:\n" + url);
+                }).catch(() => {
+                    prompt("Salin link berita ini:", url);
+                });
+            } else {
+                prompt("Salin link berita ini:", url);
+            }
+        }
+
+        function geserBerita(arah) {
+            const nextIdx = beritaStartIndex + (arah * BERITA_PER_PAGE);
+            if (nextIdx >= 0 && nextIdx < daftarBeritaHome.length) {
+                beritaStartIndex = nextIdx;
+                renderBeritaDashboard();
+            }
+        }
+
+        function normalisasiTanggal(tglStr) {
+            if (!tglStr) return "";
+            tglStr = tglStr.trim();
+            if (tglStr.includes('/') || (tglStr.split('-')[0].length === 2 && tglStr.split('-')[2]?.length === 4)) {
+                let parts = tglStr.split(/[\/\-]/);
+                if (parts.length === 3) {
+                    let d = parts[0].padStart(2, '0');
+                    let m = parts[1].padStart(2, '0');
+                    let y = parts[2];
+                    return `${y}-${m}-${d}`;
+                }
+            }
+            return tglStr;
+        }
+
+        async function renderKalender() {
+            const container = document.getElementById("calendarDaysContainer");
+            const labelBulan = document.getElementById("bulanTahunLabel");
+            if (!container) return;
+
+            labelBulan.innerText = `${namaBulan[bulanAktif]} ${tahunAktif}`;
+            container.innerHTML = `<div class="text-center py-4 text-muted" style="grid-column: span 7;"><i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat jadwal dari Google Sheets...</div>`;
+
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL);
+                globalJadwalList = await response.json();
+            } catch (err) {
+                console.error("Gagal mengambil data:", err);
+                globalJadwalList = [];
+            }
+
+            container.innerHTML = "";
+            let firstDay = new Date(tahunAktif, bulanAktif, 1).getDay();
+            let totalDays = new Date(tahunAktif, bulanAktif + 1, 0).getDate();
+            let prevTotalDays = new Date(tahunAktif, bulanAktif, 0).getDate();
+            let isLogin = sessionStorage.getItem("admin_logged_in") === "true";
+
+            for (let i = firstDay - 1; i >= 0; i--) {
+                let d = prevTotalDays - i;
+                container.innerHTML += `<div class="calendar-cell other-month"><span class="date-number">${d}</span></div>`;
+            }
+
+            for (let day = 1; day <= totalDays; day++) {
+                let bulanStr = String(bulanAktif + 1).padStart(2, '0');
+                let dayStr = String(day).padStart(2, '0');
+                let tglFormat = `${tahunAktif}-${bulanStr}-${dayStr}`;
+
+                let matchedJadwal = globalJadwalList.filter(j => normalisasiTanggal(j.tanggal) === tglFormat);
+                let badgeHTML = "";
+
+                matchedJadwal.forEach((j) => {
+                    let deleteBtn = isLogin ? ` <i class="fa-solid fa-trash text-danger ms-1" onclick="hapusJadwal(event, ${j.rowNumber})" title="Hapus"></i>` : '';
+                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal(${j.rowNumber}, '${j.nama}', '${j.tanggal}', '${j.waktu}', '${j.tempat}')"><span><i class="fa-solid fa-ring me-1"></i>${j.nama}</span>${deleteBtn}</div>`;
+                });
+
+                let activeClass = matchedJadwal.length > 0 ? "active-date" : "";
+                container.innerHTML += `
+                    <div class="calendar-cell ${activeClass}">
+                        <span class="date-number">${day}</span>
+                        <div class="mt-auto">${badgeHTML}</div>
+                    </div>
+                `;
+            }
+        }
+
+        function ubahBulan(dir) {
+            bulanAktif += dir;
+            if (bulanAktif > 11) {
+                bulanAktif = 0;
+                tahunAktif++;
+            } else if (bulanAktif < 0) {
+                bulanAktif = 11;
+                tahunAktif--;
+            }
+            renderKalender();
+        }
+
+        function togglePasswordVisibility() {
+            let passInput = document.getElementById("adminPass");
+            let eyeIcon = document.getElementById("eyeIcon");
+            if (passInput.type === "password") {
+                passInput.type = "text";
+                eyeIcon.classList.remove("fa-eye");
+                eyeIcon.classList.add("fa-eye-slash");
+            } else {
+                passInput.type = "password";
+                eyeIcon.classList.remove("fa-eye-slash");
+                eyeIcon.classList.add("fa-eye");
+            }
+        }
+
+        function resetFormLogin() {
+            document.getElementById("formLoginAdmin").reset();
+            let passInput = document.getElementById("adminPass");
+            let eyeIcon = document.getElementById("eyeIcon");
+            passInput.type = "password";
+            eyeIcon.className = "fa-solid fa-eye";
+        }
+
+        function bukaDetailJadwal(rowNumber, nama, tanggal, waktu, tempat) {
+            currentEditRowNumber = rowNumber;
+            let body = document.getElementById("modalDetailBody");
+            let isLogin = sessionStorage.getItem("admin_logged_in") === "true";
+
+            let editButtonHTML = isLogin ? `
+                <hr class="my-3">
+                <div class="text-end">
+                    <button class="btn btn-warning btn-sm fw-bold text-dark" onclick="aktifkanFormEdit('${nama}', '${tanggal}', '${waktu}', '${tempat}')">
+                        <i class="fa-solid fa-pen-to-square me-1"></i> Edit Jadwal Ini
+                    </button>
+                </div>` : '';
+
+            body.innerHTML = `
+                <div id="viewModeContent">
+                    <p class="mb-2"><strong>Nama Catin:</strong> <span class="text-success fw-bold">${nama}</span></p>
+                    <p class="mb-2"><strong>Tanggal Akad:</strong> ${tanggal}</p>
+                    <p class="mb-2"><strong>Waktu:</strong> ${waktu}</p>
+                    <p class="mb-0"><strong>Tempat:</strong> ${tempat}</p>
+                    ${editButtonHTML}
+                </div>
+                <div id="editModeContent" style="display: none;"></div>
+            `;
+            new bootstrap.Modal(document.getElementById('modalDetailJadwal')).show();
+        }
+
+        function aktifkanFormEdit(nama, tanggal, waktu, tempat) {
+            let editDiv = document.getElementById("editModeContent");
+            document.getElementById("viewModeContent").style.display = "none";
+            editDiv.style.display = "block";
+
+            editDiv.innerHTML = `
+                <h6 class="fw-bold text-kemenag mb-3"><i class="fa-solid fa-pen-to-square me-1"></i> Edit Data Akad Nikah</h6>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Nama Catin</label>
+                    <input type="text" class="form-control form-control-sm" id="editNama" value="${nama}" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Tanggal Akad</label>
+                    <input type="date" class="form-control form-control-sm" id="editTanggal" value="${tanggal}" required>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-bold">Waktu / Jam</label>
+                    <select class="form-select form-select-sm" id="editWaktu" required>
+                        <option value="${waktu}" selected>${waktu} (Terpilih)</option>
+                        <option value="08.00 WIB">08.00 WIB</option>
+                        <option value="09.00 WIB">09.00 WIB</option>
+                        <option value="10.00 WIB">10.00 WIB</option>
+                        <option value="11.00 WIB">11.00 WIB</option>
+                        <option value="13.00 WIB">13.00 WIB</option>
+                        <option value="14.00 WIB">14.00 WIB</option>
+                        <option value="15.00 WIB">15.00 WIB</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label small fw-bold">Tempat Akad</label>
+                    <input type="text" class="form-control form-control-sm" id="editTempat" value="${tempat}" required>
+                </div>
+                <div class="d-flex justify-content-end gap-2">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="batalEdit()">Batal</button>
+                    <button type="button" class="btn btn-success btn-sm fw-bold" onclick="simpanPerubahanJadwal()">Simpan Perubahan</button>
+                </div>
+            `;
+        }
+
+        function batalEdit() {
+            document.getElementById("editModeContent").style.display = "none";
+            document.getElementById("viewModeContent").style.display = "block";
+        }
+
+        async function kirimKeServer(payload) {
+            await fetch(GOOGLE_SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+        }
+
+        async function simpanPerubahanJadwal() {
+            let newNama = document.getElementById("editNama").value;
+            let newTanggal = document.getElementById("editTanggal").value;
+            let newWaktu = document.getElementById("editWaktu").value;
+            let newTempat = document.getElementById("editTempat").value;
+
+            if (!newNama || !newTanggal || !newWaktu || !newTempat) {
+                alert("Semua kolom harus diisi!");
+                return;
+            }
+
+            await kirimKeServer({
+                action: "edit",
+                rowNumber: currentEditRowNumber,
+                tanggal: newTanggal,
+                nama: newNama,
+                waktu: newWaktu,
+                tempat: newTempat
+            });
+
+            bootstrap.Modal.getInstance(document.getElementById('modalDetailJadwal')).hide();
+            alert("Berhasil! Perubahan disimpan ke Google Sheets.");
+            renderKalender();
+        }
+
+        async function tambahJadwalManual(e) {
+            e.preventDefault();
+            let nama = document.getElementById("inputNama").value;
+            let tanggal = document.getElementById("inputTanggal").value;
+            let waktu = document.getElementById("inputWaktu").value;
+            let tempat = document.getElementById("inputTempat").value;
+
+            await kirimKeServer({ action: "add", tanggal, nama, waktu, tempat });
+            document.getElementById("formInputJadwal").reset();
+            alert("Berhasil! Jadwal nikah disimpan ke Google Sheets.");
+            renderKalender();
+        }
+
+        function prosesUploadFile() {
+            let fileInput = document.getElementById("fileCsvInput");
+            if (fileInput.files.length === 0) {
+                alert("Pilih file CSV terlebih dahulu!");
+                return;
+            }
+
+            let file = fileInput.files[0];
+            let reader = new FileReader();
+            reader.onload = async function(e) {
+                let lines = e.target.result.split(/\r\n|\n/);
+                let items = [];
+
+                for (let i = 0; i < lines.length; i++) {
+                    let line = lines[i].trim();
+                    if (!line) continue;
+                    let row = line.split(",");
+                    if (row.length >= 4) {
+                        let tanggal = normalisasiTanggal(row[0].trim());
+                        let nama = row[1].trim();
+                        let waktu = row[2].trim();
+                        let tempat = row[3].trim();
+                        if (tanggal && nama) items.push({ tanggal, nama, waktu, tempat });
+                    }
+                }
+
+                if (items.length > 0) {
+                    await kirimKeServer({ action: "bulk_add", items });
+                    alert(`Berhasil! ${items.length} jadwal diimpor ke Google Sheets.`);
+                    renderKalender();
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        async function hapusJadwal(e, rowNumber) {
+            e.stopPropagation();
+            if (confirm("Yakin ingin menghapus jadwal nikah ini dari Google Sheets?")) {
+                await kirimKeServer({ action: "delete", rowNumber });
+                alert("Jadwal berhasil dihapus.");
+                renderKalender();
+            }
+        }
+
+        function cekStatusLogin() {
+            let isLogin = sessionStorage.getItem("admin_logged_in");
+            if (isLogin === "true") {
+                document.getElementById("adminFormSection").style.display = "block";
+                window.scrollTo({ top: document.getElementById("kalenderSection").offsetTop, behavior: 'smooth' });
+            } else {
+                document.getElementById("formLoginAdmin").reset();
+                new bootstrap.Modal(document.getElementById('modalLoginAdmin')).show();
+            }
+        }
+
+        function prosesLogin(e) {
+            e.preventDefault();
+            let u = document.getElementById("adminUser").value;
+            let p = document.getElementById("adminPass").value;
+
+            if (u === ADMIN_USER && p === ADMIN_PASS) {
+                sessionStorage.setItem("admin_logged_in", "true");
+                bootstrap.Modal.getInstance(document.getElementById('modalLoginAdmin')).hide();
+                document.getElementById("adminFormSection").style.display = "block";
+                renderKalender();
+                alert("Login Berhasil! Panel Admin Kalender aktif.");
+            } else {
+                alert("Username atau Password salah! (Gunakan: admin / admin123)");
+                document.getElementById("adminPass").value = "";
+            }
+        }
+
+        function logoutAdmin() {
+            sessionStorage.removeItem("admin_logged_in");
+            document.getElementById("adminFormSection").style.display = "none";
+            renderKalender();
+            alert("Anda telah keluar dari mode admin.");
+        }
+
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add('dark-mode');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.classList.remove('dark-mode');
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        const infoData = {
+            'persyaratan': `
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h5 class="fw-bold text-kemenag mb-3 text-center border-bottom pb-2">Dokumen Persyaratan Nikah</h5>
+                            <ol class="text-dark small lh-lg ps-3 mb-0">
+                                <li class="mb-1">Surat pengantar nikah dari desa/kelurahan</li>
+                                <li class="mb-1">Fotokopi akta kelahiran</li>
+                                <li class="mb-1">Fotokopi KTP</li>
+                                <li class="mb-1">Fotokopi Kartu Keluarga (KK)</li>
+                                <li class="mb-1">Surat rekomendasi nikah dari KUA setempat</li>
+                                <li class="mb-1">Surat keterangan sehat</li>
+                                <li class="mb-1">Persetujuan catin</li>
+                                <li class="mb-1">Izin tertulis orangtua/wali (usia &lt; 21 tahun)</li>
+                                <li class="mb-1">Surat dispensasi kawin (usia &lt; 19 tahun)</li>
+                                <li class="mb-1">Surat izin atasan (TNI/POLRI)</li>
+                                <li class="mb-1">Akta Cerai (duda/janda cerai hidup)</li>
+                                <li class="mb-1">Akta Kematian (duda/janda cerai mati)</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h5 class="fw-bold text-kemenag mb-3 text-center border-bottom pb-2">Prosedur Pendaftaran Nikah</h5>
+                            <ol class="text-dark small lh-lg ps-3 mb-3">
+                                <li class="mb-2"><b>Datang ke KUA</b> dengan membawa Dokumen Persyaratan Nikah.</li>
+                                <li class="mb-2"><b>Pemeriksaan berkas nikah</b> oleh Penghulu (Verifikasi data).</li>
+                                <li class="mb-2"><b>Mengikuti bimbingan perkawinan</b> (Bimwin).</li>
+                                <li class="mb-2"><b>Pelaksanaan akad nikah</b>.</li>
+                            </ol>
+                            <div class="p-3 bg-light rounded-3 border">
+                                <h6 class="fw-bold text-dark mb-2"><i class="fa-solid fa-sack-dollar me-1 text-warning"></i> Biaya Nikah:</h6>
+                                <div class="d-flex justify-content-between small mb-1">
+                                    <span>Akad di KUA (jam kerja)</span>
+                                    <span class="fw-bold text-success">Rp. 0,-</span>
+                                </div>
+                                <div class="d-flex justify-content-between small">
+                                    <span>Nikah di luar KUA</span>
+                                    <span class="fw-bold text-dark">Rp. 600.000,-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>`,
+            'daftar-online': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-laptop-code fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">ALUR PENDAFTARAN NIKAH ONLINE</h4>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <span class="step-badge">1. Langkah Pertama</span>
+                            <ul class="text-dark small ps-3 custom-list-step mb-0">
+                                <li>Kunjungi Website SIMKAH: <a href="https://simkah4.kemenag.go.id" target="_blank" class="fw-bold text-success">simkah4.kemenag.go.id</a></li>
+                                <li>Isi formulir dan pilih jadwal nikah online.</li>
+                                <li>Upload dokumen pendukung.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <span class="step-badge">2. Langkah Kedua</span>
+                            <ul class="text-dark small ps-3 custom-list-step mb-0">
+                                <li>Membayar biaya nikah via bank menggunakan kode billing PNBP.</li>
+                                <li>Menyerahkan slip setoran ke KUA.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <span class="step-badge">3. Langkah Ketiga</span>
+                            <ul class="text-dark small ps-3 custom-list-step mb-0">
+                                <li>Verifikasi berkas fisik di KUA.</li>
+                                <li>Mengikuti Bimwin dan pelaksanaan akad.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+            'daftar-offline': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-building fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">ALUR PENDAFTARAN NIKAH OFFLINE</h4>
+                </div>
+                <div class="row g-3 justify-content-center">
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <span class="step-badge">1. Langkah Pertama</span>
+                            <ul class="text-dark small ps-3 custom-list-step mb-0">
+                                <li>Meminta pengantar desa/kelurahan (N1-N4).</li>
+                                <li>Datang langsung menyerahkan berkas ke KUA.</li>
+                                <li>Membayar billing PNBP jika nikah di luar kantor.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <span class="step-badge">2. Langkah Kedua</span>
+                            <ul class="text-dark small ps-3 custom-list-step mb-0">
+                                <li>Pemeriksaan data oleh petugas.</li>
+                                <li>Pelaksanaan akad nikah sesuai jadwal.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+            'buku-pengganti': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-book-open fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">BUKU NIKAH PENGGANTI</h4>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📑 Persyaratan</h6>
+                            <ul class="text-dark small ps-3 lh-lg mb-0">
+                                <li>Surat kehilangan dari Kepolisian</li>
+                                <li>Fotokopi KTP dan KK</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📝 Prosedur</h6>
+                            <ul class="text-dark small ps-3 lh-lg mb-0">
+                                <li>Membawa persyaratan langsung ke kantor KUA</li>
+                                <li>Verifikasi data arsip buku nikah lama</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+            'surat-rekomendasi': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-file-signature fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">SURAT REKOMENDASI NIKAH</h4>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📑 Persyaratan</h6>
+                            <ul class="text-dark small ps-3 lh-lg mb-0">
+                                <li>Fotokopi KTP, KK, dan Akta Kelahiran</li>
+                                <li>Surat pengantar desa/kelurahan</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📝 Prosedur</h6>
+                            <ul class="text-dark small ps-3 lh-lg mb-0">
+                                <li>Mengajukan permohonan ke KUA domisili</li>
+                                <li>Penerbitan surat rekomendasi nikah</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+            'legalisasi': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-stamp fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">LEGALISIR BUKU NIKAH</h4>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-md-8">
+                        <div class="inner-info-card shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📑 Persyaratan & Ketentuan</h6>
+                            <ul class="text-dark small ps-3 lh-lg mb-0">
+                                <li>Membawa Buku Nikah Asli</li>
+                                <li>Membawa fotokopi Buku Nikah secukupnya</li>
+                                <li>Menyerahkan fotokopi KTP pemohon</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>`,
+            'nikah-campuran': `
+                <div class="text-center mb-3">
+                    <i class="fa-solid fa-globe fa-2x text-warning mb-2"></i>
+                    <h4 class="fw-bold text-kemenag mb-1">PENDAFTARAN PERNIKAHAN CAMPURAN</h4>
+                    <small class="text-muted fw-semibold">Berdasarkan PMA Nomor 30 Tahun 2024</small>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-7">
+                        <div class="inner-info-card h-100 shadow-sm">
+                            <h6 class="fw-bold text-kemenag mb-3 border-bottom pb-2">📑 Persyaratan WNA Menikah dengan WNI</h6>
+                            <ol class="text-dark small ps-3 lh-lg mb-0">
+                                <li class="mb-2">Surat keterangan status tidak ada halangan menikah dari kedutaan negara asal.</li>
+                                <li class="mb-2">Sertifikat apostille / legalisasi dokumen resmi negara asing.</li>
+                                <li class="mb-2">Fotokopi paspor dan akta kelahiran yang diterjemahkan ke bahasa Indonesia.</li>
+                            </ol>
+                        </div>
+                    </div>
+                    <div class="col-md-5">
+                        <div class="inner-info-card h-100 shadow-sm bg-light">
+                            <h6 class="fw-bold text-danger mb-3 border-bottom pb-2">📌 Catatan Penting</h6>
+                            <p class="text-dark small mb-0">Dokumen asing wajib diterjemahkan oleh penerjemah tersumpah resmi sebelum diserahkan ke KUA.</p>
+                        </div>
+                    </div>
+                </div>`
+        };
+
+        function showInfo(key, btnElement) {
+            document.getElementById('infoContentBox').innerHTML = infoData[key];
+            document.querySelectorAll('.btn-prosedur-pill').forEach(btn => btn.classList.remove('active'));
+            btnElement.classList.add('active');
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            renderKalender();
+            muatBeritaDashboard();
+            showInfo('persyaratan', document.querySelector('.btn-prosedur-pill'));
+            if (sessionStorage.getItem("admin_logged_in") === "true") {
+                document.getElementById("adminFormSection").style.display = "block";
+            }
+            if (localStorage.getItem('theme') === 'dark') {
+                document.body.classList.add('dark-mode');
+                const sw = document.getElementById('darkModeSwitch');
+                if (sw) sw.checked = true;
+            }
+        });
+    </script>
+</body>
+</html>
