@@ -209,7 +209,6 @@
         }
         .nikah-badge:hover { background-color: #c3e6cb; }
 
-        /* Slider Berita Dashboard */
         .berita-carousel-wrap {
             position: relative;
         }
@@ -588,7 +587,7 @@
                     <button class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm bg-white" onclick="ubahBulan(-1)"><i class="fa-solid fa-chevron-left me-1"></i> Bulan Lalu</button>
                 </div>
 
-                <h4 class="fw-bold text-kemenag mb-0 text-center" id="bulanTahunLabel">Agustus 2026</h4>
+                <h4 class="fw-bold text-kemenag mb-0 text-center" id="bulanTahunLabel"></h4>
 
                 <div class="d-flex align-items-center gap-2">
                     <button class="btn btn-outline-success btn-sm fw-bold px-3 shadow-sm bg-white" onclick="ubahBulan(1)">Bulan Depan <i class="fa-solid fa-chevron-right ms-1"></i></button>
@@ -701,7 +700,7 @@
                     <h5 class="fw-bold text-warning mb-3">Media Sosial</h5>
                     <div class="d-flex flex-column gap-2">
                         <a href="https://www.instagram.com/kuapurbalingga" target="_blank" class="text-white text-decoration-none small"><i class="fa-brands fa-instagram me-2 text-warning fs-5"></i> Instagram @kuapurbalingga</a>
-                        <a href="https://www.tiktok.com/@kua.purbalingga" class="text-white text-decoration-none small"><i class="fa-brands fa-tiktok me-2 text-warning fs-5"></i> TikTok @kua.purbalingga</a>
+                        <a href="https://www.tiktok.com/@kua.purbalingga" target="_blank" class="text-white text-decoration-none small"><i class="fa-brands fa-tiktok me-2 text-warning fs-5"></i> TikTok @kua.purbalingga</a>
                         <a href="#" class="text-white text-decoration-none small"><i class="fa-brands fa-facebook me-2 text-warning fs-5"></i> Facebook KUA Purbalingga</a>
                     </div>
                 </div>
@@ -811,8 +810,9 @@
         const ADMIN_USER = "admin";
         const ADMIN_PASS = "admin123";
 
-        let tahunAktif = 2026;
-        let bulanAktif = 0;
+        const sekarang = new Date();
+        let tahunAktif = sekarang.getFullYear();
+        let bulanAktif = sekarang.getMonth();
         const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIfaDYpo9Pgyy90Nbj-XgjG4Q8zlDsufN45Q2esEZS_bXgkpJwmZFAxcPx4ksZV_HMFA/exec";
@@ -887,7 +887,7 @@
 
                 container.innerHTML += `
                     <div class="col-md-4">
-                        <div class="berita-card-item" onclick="window.location.href='detail-berita.php?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))">
+                        <div class="berita-card-item" onclick="window.location.href='detail-berita.html?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))">
                             ${imgHtml}
                             <div class="p-3 d-flex flex-column justify-content-between flex-grow-1">
                                 <div>
@@ -916,7 +916,7 @@
             }
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             const slug = buatSlug(judul);
-            const url = `${window.location.origin}${dirPath}detail-berita.php?berita=${encodeURIComponent(slug)}`;
+            const url = `${window.location.origin}${dirPath}detail-berita.html?berita=${encodeURIComponent(slug)}`;
 
             if (navigator.clipboard && navigator.clipboard.writeText) {
                 navigator.clipboard.writeText(url).then(() => {
