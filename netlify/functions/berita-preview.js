@@ -3,7 +3,7 @@ const path = require("path");
 
 const GOOGLE_SCRIPT_URL =
   "https://script.google.com/macros/s/AKfycbxlCSHkk65KoOknLWxxkk2YC9RnuWiBX5vh5D3CMxrzgv1vM53UY1Y2yS8FCL2Myjwy/exec";
-const SITE_URL = "https://kuakecpurbalingga.netlify.app";
+const SITE_URL = "https://kuapurbalingga.netlify.app";
 const FALLBACK_IMAGE = `${SITE_URL}/img/gedung-kua.jpeg`;
 
 function buatSlug(judul) {
