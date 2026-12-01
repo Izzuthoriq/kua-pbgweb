@@ -14,11 +14,9 @@ function normalisasiUrlGambar($url) {
     if ($url === '') {
         return '';
     }
-    // Konversi link Google Drive format /d/FILE_ID/view ke direct view
     if (preg_match('/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/', $url, $m)) {
         return "https://drive.google.com/uc?export=view&id=" . $m[1];
     }
-    // Konversi link Google Drive format ?id=FILE_ID ke direct view
     if (preg_match('/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/', $url, $m)) {
         return "https://drive.google.com/uc?export=view&id=" . $m[1];
     }
@@ -27,7 +25,7 @@ function normalisasiUrlGambar($url) {
 
 function ambilDataBerita($url) {
     $cacheFile = rtrim(sys_get_temp_dir(), '/\\') . '/kua_pbg_berita_cache.json';
-    $cacheTtl = 120; // detik
+    $cacheTtl = 120;
 
     if (file_exists($cacheFile) && (time() - filemtime($cacheFile)) < $cacheTtl) {
         $cached = @file_get_contents($cacheFile);
@@ -119,20 +117,93 @@ function cariBeritaBySlug($dataList, $targetSlug) {
                 'tanggal' => (string)($row['tanggal'] ?? ($row['date'] ?? '')),
                 'deskripsi' => (string)($row['deskripsi'] ?? ($row['isi'] ?? ($row['konten'] ?? ''))),
                 'gambar' => (string)($row['gambar'] ?? ($row['image'] ?? ($row['foto'] ?? ''))),
+                'gambar2' => (string)($row['gambar2'] ?? ($row['gambar_tengah_1'] ?? '')),
+                'caption2' => (string)($row['caption2'] ?? ($row['caption_tengah_1'] ?? '')),
+                'gambar3' => (string)($row['gambar3'] ?? ($row['gambar_tengah_2'] ?? '')),
+                'caption3' => (string)($row['caption3'] ?? ($row['caption_tengah_2'] ?? '')),
             ];
         }
     }
     return null;
 }
 
-// Endpoint khusus untuk mengubah gambar base64 menjadi file gambar asli agar terbaca WA/Telegram
+function renderBlokGambarTengahPhp($srcRaw, $captionRaw, $fallbackAlt) {
+    $src = normalisasiUrlGambar($srcRaw);
+    if ($src === '') {
+        return '';
+    }
+    $alt = $captionRaw !== '' ? $captionRaw : $fallbackAlt;
+    $html = '<figure class="article-mid-figure my-4">';
+    $html .= '<img src="' . htmlspecialchars($src, ENT_QUOTES, 'UTF-8') . '" class="article-mid-img" alt="' . htmlspecialchars($alt, ENT_QUOTES, 'UTF-8') . '">';
+    if ($captionRaw !== '') {
+        $html .= '<figcaption class="article-mid-caption">' . htmlspecialchars($captionRaw, ENT_QUOTES, 'UTF-8') . '</figcaption>';
+    }
+    $html .= '</figure>';
+    return $html;
+}
+
+function renderIsiBeritaDenganSisipanPhp($deskripsiRaw, $judul, $gambar2Raw, $caption2Raw, $gambar3Raw, $caption3Raw) {
+    $teks = trim((string)$deskripsiRaw);
+    if ($teks === '') {
+        $teks = 'Tidak ada deskripsi tambahan.';
+    }
+
+    $paragrafList = preg_split('/\r?\n\s*\r?\n/', $teks);
+    if (!is_array($paragrafList) || count($paragrafList) <= 1) {
+        $paragrafList = preg_split('/\r?\n/', $teks);
+    }
+    $paragrafList = array_values(array_filter(array_map('trim', $paragrafList), fn($p) => $p !== ''));
+
+    $fig2 = renderBlokGambarTengahPhp($gambar2Raw, $caption2Raw, $judul . ' - Gambar Tengah 1');
+    $fig3 = renderBlokGambarTengahPhp($gambar3Raw, $caption3Raw, $judul . ' - Gambar Tengah 2');
+    $sisipanList = array_values(array_filter([$fig2, $fig3], fn($f) => $f !== ''));
+
+    if (empty($sisipanList)) {
+        return '<div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">' . nl2br(htmlspecialchars($teks, ENT_QUOTES, 'UTF-8')) . '</div>';
+    }
+
+    $totalP = count($paragrafList);
+    $totalS = count($sisipanList);
+    $html = '<div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">';
+
+    if ($totalP === 0) {
+        $html .= implode('', $sisipanList);
+    } elseif ($totalP === 1) {
+        $html .= '<p class="mb-3">' . nl2br(htmlspecialchars($paragrafList[0], ENT_QUOTES, 'UTF-8')) . '</p>';
+        $html .= implode('', $sisipanList);
+    } else {
+        $sisipIdx = 0;
+        foreach ($paragrafList as $idx => $p) {
+            $html .= '<p class="mb-3">' . nl2br(htmlspecialchars($p, ENT_QUOTES, 'UTF-8')) . '</p>';
+            $posisiTarget = (int)floor((($sisipIdx + 1) * $totalP) / ($totalS + 1)) - 1;
+            $posisiTarget = max(0, min($totalP - 2, $posisiTarget));
+            if ($sisipIdx < $totalS && $idx === $posisiTarget) {
+                $html .= $sisipanList[$sisipIdx];
+                $sisipIdx++;
+            }
+        }
+        while ($sisipIdx < $totalS) {
+            $html .= $sisipanList[$sisipIdx];
+            $sisipIdx++;
+        }
+    }
+
+    $html .= '</div>';
+    return $html;
+}
+
 if (isset($_GET['img']) && $_GET['img'] !== '') {
     $imgSlug = buatSlug($_GET['img']);
+    $slot = isset($_GET['slot']) ? (string)$_GET['slot'] : '1';
     $dataList = ambilDataBerita($GOOGLE_SCRIPT_URL);
     $item = cariBeritaBySlug($dataList, $imgSlug);
 
-    if ($item && !empty($item['gambar'])) {
-        $gambar = trim($item['gambar']);
+    $field = 'gambar';
+    if ($slot === '2') $field = 'gambar2';
+    if ($slot === '3') $field = 'gambar3';
+
+    if ($item && !empty($item[$field])) {
+        $gambar = trim($item[$field]);
         if (preg_match('/^data:(image\/[a-zA-Z0-9.+-]+);base64,(.+)$/s', $gambar, $matches)) {
             $mime = $matches[1];
             $binary = base64_decode(preg_replace('/\s+/', '', $matches[2]), true);
@@ -200,7 +271,7 @@ if ($berita && trim($berita['gambar']) !== '') {
     if (preg_match('/^data:image\//i', $gambarRaw)) {
         $tampilGambarSrc = $gambarRaw;
         if ($slugFinal !== '') {
-            $ogImage = $baseUrl . "/detail-berita.php?img=" . urlencode($slugFinal);
+            $ogImage = $baseUrl . "/detail-berita.php?img=" . urlencode($slugFinal) . "&slot=1";
         }
     } else {
         $normalizedImg = normalisasiUrlGambar($gambarRaw);
@@ -221,7 +292,6 @@ if ($berita && trim($berita['gambar']) !== '') {
     <title><?= htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8') ?></title>
     <meta name="description" content="<?= htmlspecialchars($ogDesc, ENT_QUOTES, 'UTF-8') ?>">
 
-    <!-- Open Graph Meta Tags untuk Preview WA, Telegram, Facebook -->
     <meta property="og:site_name" content="KUA Purbalingga">
     <meta property="og:type" content="article">
     <meta property="og:title" content="<?= htmlspecialchars($ogTitle, ENT_QUOTES, 'UTF-8') ?>">
@@ -280,6 +350,26 @@ if ($berita && trim($berita['gambar']) !== '') {
             width: 100%;
             max-height: 420px;
             object-fit: cover;
+        }
+        .article-mid-figure {
+            background: #f8faf9;
+            border: 1px solid #e2ece6;
+            border-radius: 12px;
+            padding: 12px;
+            text-align: center;
+        }
+        .article-mid-img {
+            width: 100%;
+            max-height: 380px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .article-mid-caption {
+            margin-top: 8px;
+            font-size: 13px;
+            font-style: italic;
+            color: #555555;
+            text-align: center;
         }
         .gallery-badge {
             display: inline-block;
@@ -361,9 +451,15 @@ if ($berita && trim($berita['gambar']) !== '') {
                                 <div class="small text-muted mb-2"><i class="fa-regular fa-calendar-days me-1"></i> <?= htmlspecialchars($berita['tanggal'], ENT_QUOTES, 'UTF-8') ?></div>
                             <?php endif; ?>
                             <h2 class="fw-bold text-kemenag mb-4"><?= htmlspecialchars($berita['judul'], ENT_QUOTES, 'UTF-8') ?></h2>
-                            <div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">
-                                <?= nl2br(htmlspecialchars($berita['deskripsi'] !== '' ? $berita['deskripsi'] : 'Tidak ada deskripsi tambahan.', ENT_QUOTES, 'UTF-8')) ?>
-                            </div>
+
+                            <?= renderIsiBeritaDenganSisipanPhp(
+                                $berita['deskripsi'],
+                                $berita['judul'],
+                                $berita['gambar2'],
+                                $berita['caption2'],
+                                $berita['gambar3'],
+                                $berita['caption3']
+                            ) ?>
 
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 border-top">
                                 <a href="dokumentasi.html" class="btn btn-outline-secondary btn-sm fw-bold">
@@ -420,6 +516,67 @@ if ($berita && trim($berita['gambar']) !== '') {
                 .replace(/'/g, '&#039;');
         }
 
+        function renderBlokGambarTengahJs(src, caption, fallbackAlt) {
+            if (!src) return '';
+            const alt = caption || fallbackAlt;
+            const capHtml = caption
+                ? `<figcaption class="article-mid-caption">${escapeHtmlJs(caption)}</figcaption>`
+                : '';
+            return `
+                <figure class="article-mid-figure my-4">
+                    <img src="${escapeHtmlJs(src)}" class="article-mid-img" alt="${escapeHtmlJs(alt)}">
+                    ${capHtml}
+                </figure>
+            `;
+        }
+
+        function renderIsiBeritaDenganSisipanJs(deskripsi, judul, gambar2, caption2, gambar3, caption3) {
+            const teks = String(deskripsi || '').trim() || 'Tidak ada deskripsi tambahan.';
+            let paragrafList = teks.split(/\r?\n\s*\r?\n/);
+            if (paragrafList.length <= 1) {
+                paragrafList = teks.split(/\r?\n/);
+            }
+            paragrafList = paragrafList.map(p => p.trim()).filter(Boolean);
+
+            const sisipanList = [
+                renderBlokGambarTengahJs(gambar2, caption2, judul + ' - Gambar Tengah 1'),
+                renderBlokGambarTengahJs(gambar3, caption3, judul + ' - Gambar Tengah 2')
+            ].filter(Boolean);
+
+            if (sisipanList.length === 0) {
+                return `<div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">${escapeHtmlJs(teks).replace(/\r?\n/g, '<br>')}</div>`;
+            }
+
+            const totalP = paragrafList.length;
+            const totalS = sisipanList.length;
+            let html = `<div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">`;
+
+            if (totalP === 0) {
+                html += sisipanList.join('');
+            } else if (totalP === 1) {
+                html += `<p class="mb-3">${escapeHtmlJs(paragrafList[0]).replace(/\r?\n/g, '<br>')}</p>`;
+                html += sisipanList.join('');
+            } else {
+                let sisipIdx = 0;
+                paragrafList.forEach((p, idx) => {
+                    html += `<p class="mb-3">${escapeHtmlJs(p).replace(/\r?\n/g, '<br>')}</p>`;
+                    let posisiTarget = Math.floor(((sisipIdx + 1) * totalP) / (totalS + 1)) - 1;
+                    posisiTarget = Math.max(0, Math.min(totalP - 2, posisiTarget));
+                    if (sisipIdx < totalS && idx === posisiTarget) {
+                        html += sisipanList[sisipIdx];
+                        sisipIdx++;
+                    }
+                });
+                while (sisipIdx < totalS) {
+                    html += sisipanList[sisipIdx];
+                    sisipIdx++;
+                }
+            }
+
+            html += `</div>`;
+            return html;
+        }
+
         function salinLinkHalaman() {
             const url = window.location.href;
             if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -433,7 +590,6 @@ if ($berita && trim($berita['gambar']) !== '') {
             }
         }
 
-        // Fallback browser jika sisi server gagal mengambil data dari Google Apps Script
         if (!SERVER_FOUND_CLIENT && TARGET_SLUG_CLIENT) {
             fetch(GOOGLE_SCRIPT_URL_CLIENT)
                 .then(res => res.json())
@@ -449,6 +605,10 @@ if ($berita && trim($berita['gambar']) !== '') {
                     const tanggal = found.tanggal || '';
                     const gambar = found.gambar || '';
                     const deskripsi = found.deskripsi || 'Tidak ada deskripsi tambahan.';
+                    const gambar2 = found.gambar2 || found.gambar_tengah_1 || '';
+                    const caption2 = found.caption2 || found.caption_tengah_1 || '';
+                    const gambar3 = found.gambar3 || found.gambar_tengah_2 || '';
+                    const caption3 = found.caption3 || found.caption_tengah_2 || '';
 
                     document.title = judul + " - KUA Purbalingga";
                     const container = document.getElementById('detail-berita-container');
@@ -468,9 +628,7 @@ if ($berita && trim($berita['gambar']) !== '') {
                                     <span class="gallery-badge">${escapeHtmlJs(kategori)}</span>
                                     ${tglHtml}
                                     <h2 class="fw-bold text-kemenag mb-4">${escapeHtmlJs(judul)}</h2>
-                                    <div class="text-dark lh-lg mb-4" style="text-align: justify; font-size: 16px;">
-                                        ${escapeHtmlJs(deskripsi).replace(/\r?\n/g, '<br>')}
-                                    </div>
+                                    ${renderIsiBeritaDenganSisipanJs(deskripsi, judul, gambar2, caption2, gambar3, caption3)}
                                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 border-top">
                                         <a href="dokumentasi.html" class="btn btn-outline-secondary btn-sm fw-bold">
                                             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Dokumentasi
