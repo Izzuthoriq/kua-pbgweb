@@ -294,7 +294,6 @@
 
     <div class="container pb-5">
 
-        <!-- PANEL ADMIN -->
         <div class="admin-box shadow-sm" id="adminFormSection">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="fw-bold text-kemenag mb-0"><i class="fa-solid fa-circle-plus me-2"></i>Panel Admin: Tambah Postingan / Berita</h5>
@@ -336,7 +335,6 @@
                         <textarea class="form-control form-control-sm" id="inputDeskripsi" rows="3" placeholder="Tulis isi berita lengkap atau keterangan kegiatan di sini..."></textarea>
                     </div>
 
-                    <!-- GAMBAR TENGAH 1 & 2 BESERTA CAPTION -->
                     <div class="col-md-6">
                         <div class="extra-media-box">
                             <label class="form-label small fw-bold text-kemenag mb-1"><i class="fa-regular fa-image me-1"></i> Gambar Tengah 1 (Sisipan Berita)</label>
@@ -361,7 +359,6 @@
             </form>
         </div>
 
-        <!-- FILTER KATEGORI -->
         <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-4">
             <button class="btn btn-filter active" onclick="filterGallery('semua', this)">Semua Kegiatan</button>
             <button class="btn btn-filter" onclick="filterGallery('berita', this)">Berita</button>
@@ -377,12 +374,10 @@
             </button>
         </div>
 
-        <!-- GRID KARTU -->
         <div class="row g-4" id="galleryContainer"></div>
 
     </div>
 
-    <!-- MODAL POP-UP EDIT POSTINGAN / BERITA -->
     <div class="modal fade" id="modalEditDok" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content border-0 shadow rounded-4">
@@ -474,7 +469,6 @@
         <i class="fa-brands fa-whatsapp fs-4"></i> Konsultasi Cepat
     </a>
 
-    <!-- MODAL LOGIN ADMIN -->
     <div class="modal fade" id="modalLoginAdmin" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered modal-sm">
             <div class="modal-content border-0 shadow">
@@ -504,7 +498,6 @@
         </div>
     </div>
 
-    <!-- SIDEBAR OFFCANVAS -->
     <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
@@ -553,7 +546,7 @@
     <script>
         const ADMIN_USER = "admin";
         const ADMIN_PASS = "password123";
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlCSHkk65KoOknLWxxkk2YC9RnuWiBX5vh5D3CMxrzgv1vM53UY1Y2yS8FCL2Myjwy/exec";
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz15CZCYcYufWvIJIQf-lqAe0Ub66TkZEWodrqJGKe_1Nl5Uo9T3gKRZG4xF8QAuPDv/exec";
 
         let semuaDokumentasi = [];
         let currentFilter = 'semua';
@@ -975,7 +968,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxWidth = 600;
+                    const maxWidth = 1080;
                     let width = img.width;
                     let height = img.height;
 
@@ -987,9 +980,14 @@
                     canvas.width = width;
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
+                    const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+                    const compressedBase64 = mimeType === 'image/png'
+                        ? canvas.toDataURL('image/png')
+                        : canvas.toDataURL('image/jpeg', 0.88);
                     callback(compressedBase64);
                 };
                 img.src = event.target.result;
