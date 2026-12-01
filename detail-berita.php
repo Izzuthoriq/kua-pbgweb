@@ -1,5 +1,5 @@
 <?php
-$GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlCSHkk65KoOknLWxxkk2YC9RnuWiBX5vh5D3CMxrzgv1vM53UY1Y2yS8FCL2Myjwy/exec";
+$GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz15CZCYcYufWvIJIQf-lqAe0Ub66TkZEWodrqJGKe_1Nl5Uo9T3gKRZG4xF8QAuPDv/exec";
 
 function buatSlug($judul) {
     $slug = strtolower(trim((string)$judul));
