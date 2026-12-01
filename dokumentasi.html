@@ -106,6 +106,13 @@
             display: none;
         }
 
+        .extra-media-box {
+            background: #ffffff;
+            border: 1px solid #cce3d2;
+            border-radius: 10px;
+            padding: 12px;
+        }
+
         .btn-filter {
             background-color: #ffffff;
             color: #555555;
@@ -246,6 +253,7 @@
         body.dark-mode .offcanvas,
         body.dark-mode .gallery-card,
         body.dark-mode .modal-content { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .extra-media-box { background-color: #252525 !important; border-color: #3d3d3d !important; }
         body.dark-mode .offcanvas-body .nav-link { color: #e0e0e0 !important; }
         body.dark-mode .offcanvas-body .nav-link:hover, body.dark-mode .offcanvas-body .nav-link.active { background-color: #26382c !important; color: #2ecc71 !important; }
         body.dark-mode .text-muted, body.dark-mode .text-secondary { color: #bbbbbb !important; }
@@ -318,6 +326,7 @@
                         <label class="form-label small fw-bold">Link URL <span class="text-muted fw-normal">(Opsional untuk Berita)</span></label>
                         <input type="url" class="form-control form-control-sm" id="inputLink" placeholder="https://www.tiktok.com/...">
                     </div>
+
                     <div class="col-md-6">
                         <label class="form-label small fw-bold">Upload Gambar / Foto Utama</label>
                         <input type="file" class="form-control form-control-sm" id="inputGambar" accept="image/*">
@@ -326,6 +335,23 @@
                         <label class="form-label small fw-bold">Deskripsi / Isi Berita</label>
                         <textarea class="form-control form-control-sm" id="inputDeskripsi" rows="3" placeholder="Tulis isi berita lengkap atau keterangan kegiatan di sini..."></textarea>
                     </div>
+
+                    <!-- GAMBAR TENGAH 1 & 2 BESERTA CAPTION -->
+                    <div class="col-md-6">
+                        <div class="extra-media-box">
+                            <label class="form-label small fw-bold text-kemenag mb-1"><i class="fa-regular fa-image me-1"></i> Gambar Tengah 1 (Sisipan Berita)</label>
+                            <input type="file" class="form-control form-control-sm mb-2" id="inputGambar2" accept="image/*">
+                            <input type="text" class="form-control form-control-sm" id="inputCaption2" placeholder="Caption / keterangan Gambar Tengah 1">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="extra-media-box">
+                            <label class="form-label small fw-bold text-kemenag mb-1"><i class="fa-regular fa-image me-1"></i> Gambar Tengah 2 (Sisipan Berita)</label>
+                            <input type="file" class="form-control form-control-sm mb-2" id="inputGambar3" accept="image/*">
+                            <input type="text" class="form-control form-control-sm" id="inputCaption3" placeholder="Caption / keterangan Gambar Tengah 2">
+                        </div>
+                    </div>
+
                     <div class="col-12 text-end">
                         <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">
                             <i class="fa-solid fa-cloud-arrow-up me-1"></i> Publikasikan ke Website
@@ -368,6 +394,8 @@
                     <div class="modal-body p-4">
                         <input type="hidden" id="editRowNumber">
                         <input type="hidden" id="editGambarLama">
+                        <input type="hidden" id="editGambar2Lama">
+                        <input type="hidden" id="editGambar3Lama">
 
                         <div class="row g-3">
                             <div class="col-md-4">
@@ -399,9 +427,32 @@
                                 <input type="file" class="form-control form-control-sm" id="editGambar" accept="image/*">
                             </div>
                             <div class="col-12" id="editPreviewGambarWrap" style="display: none;">
-                                <label class="form-label small fw-bold d-block">Foto Saat Ini:</label>
-                                <img id="editPreviewGambar" src="" alt="Preview Foto" class="rounded-3 border" style="max-height: 130px; object-fit: cover;">
+                                <label class="form-label small fw-bold d-block">Foto Utama Saat Ini:</label>
+                                <img id="editPreviewGambar" src="" alt="Preview Foto Utama" class="rounded-3 border" style="max-height: 130px; object-fit: cover;">
                             </div>
+
+                            <div class="col-md-6">
+                                <div class="extra-media-box">
+                                    <label class="form-label small fw-bold text-kemenag mb-1">Ganti Gambar Tengah 1</label>
+                                    <input type="file" class="form-control form-control-sm mb-2" id="editGambar2" accept="image/*">
+                                    <div id="editPreviewGambar2Wrap" class="mb-2" style="display: none;">
+                                        <img id="editPreviewGambar2" src="" alt="Preview Gambar Tengah 1" class="rounded border" style="max-height: 90px; object-fit: cover;">
+                                    </div>
+                                    <input type="text" class="form-control form-control-sm" id="editCaption2" placeholder="Caption Gambar Tengah 1">
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="extra-media-box">
+                                    <label class="form-label small fw-bold text-kemenag mb-1">Ganti Gambar Tengah 2</label>
+                                    <input type="file" class="form-control form-control-sm mb-2" id="editGambar3" accept="image/*">
+                                    <div id="editPreviewGambar3Wrap" class="mb-2" style="display: none;">
+                                        <img id="editPreviewGambar3" src="" alt="Preview Gambar Tengah 2" class="rounded border" style="max-height: 90px; object-fit: cover;">
+                                    </div>
+                                    <input type="text" class="form-control form-control-sm" id="editCaption3" placeholder="Caption Gambar Tengah 2">
+                                </div>
+                            </div>
+
                             <div class="col-12">
                                 <label class="form-label small fw-bold">Deskripsi / Isi Berita</label>
                                 <textarea class="form-control form-control-sm" id="editDeskripsi" rows="5"></textarea>
@@ -585,7 +636,7 @@
         function buatUrlBerita(judul) {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             const slug = buatSlug(judul);
-            return `${window.location.origin}${dirPath}detail-berita.html?berita=${encodeURIComponent(slug)}`;
+            return `${window.location.origin}${dirPath}detail-berita.php?berita=${encodeURIComponent(slug)}`;
         }
 
         function salinLinkBerita(e, judul) {
@@ -615,12 +666,19 @@
 
             document.getElementById("editRowNumber").value = item.rowNumber || "";
             document.getElementById("editGambarLama").value = item.gambar || "";
+            document.getElementById("editGambar2Lama").value = item.gambar2 || "";
+            document.getElementById("editGambar3Lama").value = item.gambar3 || "";
             document.getElementById("editJudul").value = item.judul || "";
             pilihKategoriDiSelect(document.getElementById("editKategori"), item.kategori);
             document.getElementById("editTanggal").value = parseTanggalKeISO(item.tanggal);
             document.getElementById("editLink").value = item.link || "";
             document.getElementById("editDeskripsi").value = item.deskripsi || "";
+            document.getElementById("editCaption2").value = item.caption2 || "";
+            document.getElementById("editCaption3").value = item.caption3 || "";
+
             document.getElementById("editGambar").value = "";
+            document.getElementById("editGambar2").value = "";
+            document.getElementById("editGambar3").value = "";
 
             const previewWrap = document.getElementById("editPreviewGambarWrap");
             const previewImg = document.getElementById("editPreviewGambar");
@@ -630,6 +688,26 @@
             } else {
                 previewImg.src = "";
                 previewWrap.style.display = "none";
+            }
+
+            const p2Wrap = document.getElementById("editPreviewGambar2Wrap");
+            const p2Img = document.getElementById("editPreviewGambar2");
+            if (item.gambar2) {
+                p2Img.src = item.gambar2;
+                p2Wrap.style.display = "block";
+            } else {
+                p2Img.src = "";
+                p2Wrap.style.display = "none";
+            }
+
+            const p3Wrap = document.getElementById("editPreviewGambar3Wrap");
+            const p3Img = document.getElementById("editPreviewGambar3");
+            if (item.gambar3) {
+                p3Img.src = item.gambar3;
+                p3Wrap.style.display = "block";
+            } else {
+                p3Img.src = "";
+                p3Wrap.style.display = "none";
             }
 
             cekKategoriEditBerita();
@@ -646,33 +724,54 @@
             }
         }
 
+        function bacaAtauKompresFile(file, fallbackValue) {
+            return new Promise((resolve) => {
+                if (!file) {
+                    resolve(fallbackValue);
+                    return;
+                }
+                kompresGambar(file, (base64) => resolve(base64));
+            });
+        }
+
         async function simpanEditDokumentasi(e) {
             e.preventDefault();
 
             const rowNumber = document.getElementById("editRowNumber").value;
             const gambarLama = document.getElementById("editGambarLama").value;
+            const gambar2Lama = document.getElementById("editGambar2Lama").value;
+            const gambar3Lama = document.getElementById("editGambar3Lama").value;
             const judul = document.getElementById("editJudul").value;
             const kategori = document.getElementById("editKategori").value;
             const tanggalISO = document.getElementById("editTanggal").value;
             const tanggal = formatTanggalIndonesia(tanggalISO);
             const link = document.getElementById("editLink").value;
             const deskripsi = document.getElementById("editDeskripsi").value;
-            const fileInput = document.getElementById("editGambar");
+            const caption2 = document.getElementById("editCaption2").value.trim();
+            const caption3 = document.getElementById("editCaption3").value.trim();
 
             const btnSubmit = document.getElementById("btnSimpanEditDok");
             btnSubmit.disabled = true;
             btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> Menyimpan...`;
 
-            if (fileInput.files && fileInput.files[0]) {
-                kompresGambar(fileInput.files[0], async function(base64Image) {
-                    await kirimUpdateKeSheet(rowNumber, judul, kategori, link, deskripsi, base64Image, tanggal, btnSubmit);
-                });
-            } else {
-                await kirimUpdateKeSheet(rowNumber, judul, kategori, link, deskripsi, gambarLama, tanggal, btnSubmit);
-            }
+            const [gambar, gambar2, gambar3] = await Promise.all([
+                bacaAtauKompresFile(document.getElementById("editGambar").files[0], gambarLama),
+                bacaAtauKompresFile(document.getElementById("editGambar2").files[0], gambar2Lama),
+                bacaAtauKompresFile(document.getElementById("editGambar3").files[0], gambar3Lama)
+            ]);
+
+            await kirimUpdateKeSheet(
+                rowNumber, judul, kategori, link, deskripsi,
+                gambar, gambar2, caption2, gambar3, caption3,
+                tanggal, btnSubmit
+            );
         }
 
-        async function kirimUpdateKeSheet(rowNumber, judul, kategori, link, deskripsi, gambar, tanggal, btnSubmit) {
+        async function kirimUpdateKeSheet(
+            rowNumber, judul, kategori, link, deskripsi,
+            gambar, gambar2, caption2, gambar3, caption3,
+            tanggal, btnSubmit
+        ) {
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: "POST",
@@ -686,7 +785,11 @@
                         judul,
                         link,
                         deskripsi,
-                        gambar
+                        gambar,
+                        gambar2,
+                        caption2,
+                        gambar3,
+                        caption3
                     })
                 });
 
@@ -849,7 +952,7 @@
                 }
 
                 let cardClickAttr = isBerita
-                    ? `onclick="window.location.href='detail-berita.html?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))"`
+                    ? `onclick="window.location.href='detail-berita.php?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))"`
                     : "";
                 let beritaClass = isBerita ? "berita-clickable" : "";
 
@@ -872,7 +975,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxWidth = 1200;
+                    const maxWidth = 600;
                     let width = img.width;
                     let height = img.height;
 
@@ -884,11 +987,9 @@
                     canvas.width = width;
                     canvas.height = height;
                     const ctx = canvas.getContext('2d');
-                    ctx.imageSmoothingEnabled = true;
-                    ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.85);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.65);
                     callback(compressedBase64);
                 };
                 img.src = event.target.result;
@@ -904,28 +1005,49 @@
             let tanggal = formatTanggalIndonesia(tanggalISO);
             let link = document.getElementById("inputLink").value;
             let deskripsi = document.getElementById("inputDeskripsi").value;
-            let fileInput = document.getElementById("inputGambar");
+            let caption2 = document.getElementById("inputCaption2").value.trim();
+            let caption3 = document.getElementById("inputCaption3").value.trim();
 
             let btnSubmit = e.target.querySelector('button[type="submit"]');
             btnSubmit.disabled = true;
             btnSubmit.innerHTML = `<i class="fa-solid fa-spinner fa-spin me-1"></i> Menyimpan...`;
 
-            if (fileInput.files && fileInput.files[0]) {
-                kompresGambar(fileInput.files[0], async function(base64Image) {
-                    await kirimDataKeSheet(judul, kategori, link, deskripsi, base64Image, tanggal, btnSubmit);
-                });
-            } else {
-                await kirimDataKeSheet(judul, kategori, link, deskripsi, "", tanggal, btnSubmit);
-            }
+            const [gambar, gambar2, gambar3] = await Promise.all([
+                bacaAtauKompresFile(document.getElementById("inputGambar").files[0], ""),
+                bacaAtauKompresFile(document.getElementById("inputGambar2").files[0], ""),
+                bacaAtauKompresFile(document.getElementById("inputGambar3").files[0], "")
+            ]);
+
+            await kirimDataKeSheet(
+                judul, kategori, link, deskripsi,
+                gambar, gambar2, caption2, gambar3, caption3,
+                tanggal, btnSubmit
+            );
         }
 
-        async function kirimDataKeSheet(judul, kategori, link, deskripsi, gambar, tanggal, btnSubmit) {
+        async function kirimDataKeSheet(
+            judul, kategori, link, deskripsi,
+            gambar, gambar2, caption2, gambar3, caption3,
+            tanggal, btnSubmit
+        ) {
             try {
                 await fetch(GOOGLE_SCRIPT_URL, {
                     method: "POST",
                     mode: "no-cors",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ action: "add_dok", kategori, tanggal, judul, link, deskripsi, gambar })
+                    body: JSON.stringify({
+                        action: "add_dok",
+                        kategori,
+                        tanggal,
+                        judul,
+                        link,
+                        deskripsi,
+                        gambar,
+                        gambar2,
+                        caption2,
+                        gambar3,
+                        caption3
+                    })
                 });
 
                 document.getElementById("formTambahDok").reset();
