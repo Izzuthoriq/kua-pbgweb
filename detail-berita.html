@@ -140,8 +140,11 @@
             </a>
 
             <div class="d-flex align-items-center gap-2">
+                <a href="kua-update.html" class="btn-icon-square-light">
+                    <i class="fa-solid fa-newspaper"></i> <span class="d-none d-sm-inline">KUA Update</span>
+                </a>
                 <a href="dokumentasi.html" class="btn-icon-square-light">
-                    <i class="fa-solid fa-images"></i> <span class="d-none d-sm-inline">Semua Berita</span>
+                    <i class="fa-solid fa-images"></i> <span class="d-none d-sm-inline">Dokumentasi</span>
                 </a>
                 <a href="index.html" class="btn-icon-square-light" title="Kembali ke Beranda">
                     <i class="fa-solid fa-house"></i>
@@ -193,7 +196,23 @@
                 .replace(/'/g, "&#39;");
         }
 
-        function renderBlokGambarTengah(src, caption, fallbackAlt) {
+        function normalisasiGambarSrc(raw) {
+            const val = String(raw || "").trim();
+            if (!val) return "";
+            if (val.startsWith("data:image/")) return val;
+            const driveFile = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveFile && driveFile[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveFile[1]}`;
+            }
+            const driveOpen = val.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+            if (driveOpen && driveOpen[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveOpen[1]}`;
+            }
+            return val;
+        }
+
+        function renderBlokGambarTengah(srcRaw, caption, fallbackAlt) {
+            const src = normalisasiGambarSrc(srcRaw);
             if (!src) return "";
             const alt = caption || fallbackAlt;
             const capHtml = caption
@@ -201,7 +220,7 @@
                 : "";
             return `
                 <figure class="article-mid-figure my-4">
-                    <img src="${escapeHtml(src)}" class="article-mid-img" alt="${escapeHtml(alt)}">
+                    <img src="${escapeHtml(src)}" class="article-mid-img" alt="${escapeHtml(alt)}" onerror="this.closest('figure').style.display='none';">
                     ${capHtml}
                 </figure>
             `;
@@ -278,16 +297,20 @@
                         <i class="fa-regular fa-newspaper fa-3x text-muted mb-3"></i>
                         <h5 class="fw-bold">Berita tidak ditemukan</h5>
                         <p class="text-muted small mb-4">Link berita tidak lengkap atau berita sudah dihapus.</p>
-                        <a href="dokumentasi.html" class="btn btn-success btn-sm fw-bold px-4">Lihat Semua Berita</a>
+                        <a href="kua-update.html" class="btn btn-success btn-sm fw-bold px-4">Lihat Semua Berita</a>
                     </div>`;
                 return;
             }
 
             try {
-                const res = await fetch(GOOGLE_SCRIPT_URL);
-                const semuaData = await res.json();
+                const separator = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+                const res = await fetch(`${GOOGLE_SCRIPT_URL}${separator}_t=${Date.now()}`, { cache: "no-store" });
+                const rawJson = await res.json();
+                const semuaData = Array.isArray(rawJson)
+                    ? rawJson
+                    : (rawJson && Array.isArray(rawJson.data) ? rawJson.data : []);
                 const item = semuaData.find(
-                    d => buatSlug(d.judul) === String(targetSlug).toLowerCase()
+                    d => buatSlug(d.judul || d.title || "") === String(targetSlug).toLowerCase()
                 );
 
                 if (!item) {
@@ -296,15 +319,16 @@
                             <i class="fa-regular fa-newspaper fa-3x text-muted mb-3"></i>
                             <h5 class="fw-bold">Berita tidak ditemukan</h5>
                             <p class="text-muted small mb-4">Data berita tersebut tidak tersedia.</p>
-                            <a href="dokumentasi.html" class="btn btn-success btn-sm fw-bold px-4">Lihat Semua Berita</a>
+                            <a href="kua-update.html" class="btn btn-success btn-sm fw-bold px-4">Lihat Semua Berita</a>
                         </div>`;
                     return;
                 }
 
                 document.title = item.judul + " - KUA Purbalingga";
 
-                const gambarHtml = item.gambar
-                    ? `<img src="${item.gambar}" class="article-hero-img" alt="${escapeHtml(item.judul)}">`
+                const heroSrc = normalisasiGambarSrc(item.gambar);
+                const gambarHtml = heroSrc
+                    ? `<img src="${escapeHtml(heroSrc)}" class="article-hero-img" alt="${escapeHtml(item.judul)}" onerror="this.style.display='none';">`
                     : "";
 
                 const gambar2 = item.gambar2 || item.gambar_tengah_1 || "";
@@ -322,8 +346,8 @@
                             ${renderIsiBeritaDenganSisipan(item.deskripsi, item.judul, gambar2, caption2, gambar3, caption3)}
 
                             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-4 border-top">
-                                <a href="dokumentasi.html" class="btn btn-outline-secondary btn-sm fw-bold">
-                                    <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Dokumentasi
+                                <a href="kua-update.html" class="btn btn-outline-secondary btn-sm fw-bold">
+                                    <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke KUA Update
                                 </a>
                                 <button type="button" class="btn btn-success btn-sm fw-bold" onclick="salinLinkHalaman()">
                                     <i class="fa-solid fa-share-nodes me-1"></i> Salin Link Berita
