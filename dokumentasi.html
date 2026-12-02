@@ -627,6 +627,21 @@
                 .replace(/'/g, "&#39;");
         }
 
+        function normalisasiGambarSrc(raw) {
+            const val = String(raw || "").trim();
+            if (!val) return "";
+            if (val.startsWith("data:image/")) return val;
+            const driveFile = val.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (driveFile && driveFile[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveFile[1]}`;
+            }
+            const driveOpen = val.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/);
+            if (driveOpen && driveOpen[1]) {
+                return `https://lh3.googleusercontent.com/d/${driveOpen[1]}`;
+            }
+            return val;
+        }
+
         function buatUrlBerita(judul) {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             const slug = buatSlug(judul);
@@ -679,30 +694,33 @@
             document.getElementById("editGambar2").value = "";
             document.getElementById("editGambar3").value = "";
 
+            const src1 = normalisasiGambarSrc(item.gambar);
             const previewWrap = document.getElementById("editPreviewGambarWrap");
             const previewImg = document.getElementById("editPreviewGambar");
-            if (item.gambar) {
-                previewImg.src = item.gambar;
+            if (src1) {
+                previewImg.src = src1;
                 previewWrap.style.display = "block";
             } else {
                 previewImg.src = "";
                 previewWrap.style.display = "none";
             }
 
+            const src2 = normalisasiGambarSrc(item.gambar2);
             const p2Wrap = document.getElementById("editPreviewGambar2Wrap");
             const p2Img = document.getElementById("editPreviewGambar2");
-            if (item.gambar2) {
-                p2Img.src = item.gambar2;
+            if (src2) {
+                p2Img.src = src2;
                 p2Wrap.style.display = "block";
             } else {
                 p2Img.src = "";
                 p2Wrap.style.display = "none";
             }
 
+            const src3 = normalisasiGambarSrc(item.gambar3);
             const p3Wrap = document.getElementById("editPreviewGambar3Wrap");
             const p3Img = document.getElementById("editPreviewGambar3");
-            if (item.gambar3) {
-                p3Img.src = item.gambar3;
+            if (src3) {
+                p3Img.src = src3;
                 p3Wrap.style.display = "block";
             } else {
                 p3Img.src = "";
@@ -840,8 +858,12 @@
             container.innerHTML = `<div class="col-12 text-center py-5 text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat dokumentasi & berita dari server...</div>`;
 
             try {
-                let res = await fetch(GOOGLE_SCRIPT_URL);
-                semuaDokumentasi = await res.json();
+                const separator = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+                let res = await fetch(`${GOOGLE_SCRIPT_URL}${separator}_t=${Date.now()}`, { cache: "no-store" });
+                let rawJson = await res.json();
+                semuaDokumentasi = Array.isArray(rawJson)
+                    ? rawJson
+                    : (rawJson && Array.isArray(rawJson.data) ? rawJson.data : []);
                 renderGalleryItems();
             } catch (err) {
                 console.error("Gagal memuat:", err);
@@ -887,10 +909,13 @@
                        </div>`
                     : "";
 
+                let imgSrc = normalisasiGambarSrc(item.gambar);
                 let imageTag = "";
-                if (item.gambar) {
-                    imageTag = `<img src="${item.gambar}" class="card-img-top" alt="${escapeHtml(item.judul)}">`;
-                } else if (!isBerita) {
+                if (imgSrc) {
+                    imageTag = `<img src="${escapeHtml(imgSrc)}" class="card-img-top" alt="${escapeHtml(item.judul)}" onerror="this.onerror=null;this.src='img/gedung-kua.jpeg';">`;
+                } else if (isBerita) {
+                    imageTag = `<img src="img/gedung-kua.jpeg" class="card-img-top" alt="${escapeHtml(item.judul)}">`;
+                } else {
                     let thumbIcon = `<i class="fa-solid fa-photo-film text-success"></i>`;
                     let thumbText = "Dokumentasi & Tautan";
 
@@ -974,7 +999,7 @@
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
-                    const maxWidth = 1080;
+                    const maxWidth = 960;
                     let width = img.width;
                     let height = img.height;
 
@@ -990,10 +1015,7 @@
                     ctx.imageSmoothingQuality = 'high';
                     ctx.drawImage(img, 0, 0, width, height);
 
-                    const mimeType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
-                    const compressedBase64 = mimeType === 'image/png'
-                        ? canvas.toDataURL('image/png')
-                        : canvas.toDataURL('image/jpeg', 0.88);
+                    const compressedBase64 = canvas.toDataURL('image/jpeg', 0.8);
                     callback(compressedBase64);
                 };
                 img.src = event.target.result;
@@ -1058,7 +1080,7 @@
                 document.getElementById("inputTanggal").value = getTodayISO();
                 cekKategoriBerita();
                 alert("Berhasil! Postingan tersimpan di Google Sheets.");
-                setTimeout(muatDokumentasi, 1200);
+                setTimeout(muatDokumentasi, 1500);
             } catch (err) {
                 alert("Terjadi kesalahan saat menyimpan data.");
             } finally {
@@ -1078,7 +1100,7 @@
                     body: JSON.stringify({ action: "delete_dok", rowNumber })
                 });
                 alert("Postingan berhasil dihapus.");
-                setTimeout(muatDokumentasi, 1000);
+                setTimeout(muatDokumentasi, 1200);
             }
         }
 
