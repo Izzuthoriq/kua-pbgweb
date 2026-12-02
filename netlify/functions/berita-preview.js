@@ -2,7 +2,7 @@ const fs = require("fs");
 const path = require("path");
 
 const GOOGLE_SCRIPT_URL =
-  "https://script.google.com/macros/s/AKfycbxlCSHkk65KoOknLWxxkk2YC9RnuWiBX5vh5D3CMxrzgv1vM53UY1Y2yS8FCL2Myjwy/exec";
+  "https://script.google.com/macros/s/AKfycbz15CZCYcYufWvIJIQf-lqAe0Ub66TkZEWodrqJGKe_1Nl5Uo9T3gKRZG4xF8QAuPDv/exec";
 const SITE_URL = "https://kuapurbalingga.netlify.app";
 const FALLBACK_IMAGE = `${SITE_URL}/img/gedung-kua.jpeg`;
 
@@ -27,7 +27,8 @@ function bacaHtmlDetailBerita() {
   const kandidatPath = [
     path.join(__dirname, "..", "..", "detail-berita.html"),
     path.join(process.cwd(), "detail-berita.html"),
-    path.join(process.cwd(), "kua-purbalingga", "detail-berita.html"),
+    path.join(process.cwd(), "public", "detail-berita.html"),
+    path.join(process.cwd(), "dist", "detail-berita.html"),
   ];
 
   for (const p of kandidatPath) {
@@ -40,7 +41,10 @@ function bacaHtmlDetailBerita() {
 
 async function cariBeritaBySlug(slugParam) {
   if (!slugParam) return null;
-  const response = await fetch(GOOGLE_SCRIPT_URL);
+  const separator = GOOGLE_SCRIPT_URL.includes("?") ? "&" : "?";
+  const response = await fetch(`${GOOGLE_SCRIPT_URL}${separator}_t=${Date.now()}`, {
+    cache: "no-store",
+  });
   if (!response.ok) return null;
 
   const rawJson = await response.json();
@@ -72,7 +76,6 @@ exports.handler = async function (event) {
     }
   }
 
-  // MODE 1: Permintaan gambar untuk WhatsApp crawler (?berita=...&img=1)
   if (isImageRequest) {
     const gambarAsli = item
       ? String(item.gambar || item.Gambar || item.foto || item.image || "").trim()
@@ -84,7 +87,7 @@ exports.handler = async function (event) {
         statusCode: 200,
         headers: {
           "Content-Type": base64Match[1],
-          "Cache-Control": "public, max-age=86400",
+          "Cache-Control": "public, max-age=300",
         },
         body: base64Match[2],
         isBase64Encoded: true,
@@ -92,9 +95,14 @@ exports.handler = async function (event) {
     }
 
     if (/^https?:\/\//i.test(gambarAsli)) {
+      const driveMatch = gambarAsli.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      const targetUrl =
+        driveMatch && driveMatch[1]
+          ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}`
+          : gambarAsli;
       return {
         statusCode: 302,
-        headers: { Location: gambarAsli },
+        headers: { Location: targetUrl },
         body: "",
       };
     }
@@ -106,7 +114,6 @@ exports.handler = async function (event) {
     };
   }
 
-  // MODE 2: Permintaan halaman HTML artikel
   const pageUrl = `${SITE_URL}/detail-berita.html${
     slugParam ? `?berita=${encodeURIComponent(slugParam)}` : ""
   }`;
@@ -136,7 +143,7 @@ exports.handler = async function (event) {
       const driveMatch = gambarAsli.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
       image =
         driveMatch && driveMatch[1]
-          ? `https://drive.google.com/uc?export=view&id=${driveMatch[1]}`
+          ? `https://lh3.googleusercontent.com/d/${driveMatch[1]}`
           : gambarAsli;
     } else if (gambarAsli) {
       image = `${SITE_URL}/${gambarAsli.replace(/^\/+/, "")}`;
@@ -170,7 +177,7 @@ exports.handler = async function (event) {
     statusCode: 200,
     headers: {
       "Content-Type": "text/html; charset=utf-8",
-      "Cache-Control": "public, max-age=300",
+      "Cache-Control": "public, max-age=60",
     },
     body: html,
   };
