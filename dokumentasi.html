@@ -547,6 +547,7 @@
         const ADMIN_USER = "admin";
         const ADMIN_PASS = "password123";
         const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz15CZCYcYufWvIJIQf-lqAe0Ub66TkZEWodrqJGKe_1Nl5Uo9T3gKRZG4xF8QAuPDv/exec";
+        const DETAIL_PAGE = "detail-berita.html";
 
         let semuaDokumentasi = [];
         let currentFilter = 'semua';
@@ -629,7 +630,12 @@
         function buatUrlBerita(judul) {
             const dirPath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/") + 1);
             const slug = buatSlug(judul);
-            return `${window.location.origin}${dirPath}detail-berita.php?berita=${encodeURIComponent(slug)}`;
+            return `${window.location.origin}${dirPath}${DETAIL_PAGE}?berita=${encodeURIComponent(slug)}`;
+        }
+
+        function bukaBeritaHalamanSama(judul) {
+            const slug = buatSlug(judul);
+            window.location.href = `${DETAIL_PAGE}?berita=${encodeURIComponent(slug)}`;
         }
 
         function salinLinkBerita(e, judul) {
@@ -930,7 +936,7 @@
                     else if (item.link && item.link.includes('youtube.com')) { mediaIcon = `<i class="fa-brands fa-youtube me-1 text-danger"></i>`; }
 
                     bodyContent = `
-                        <a href="${escapeHtml(item.link || '#')}" target="_blank" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; flex-grow: 1; padding: 16px;">
+                        <a href="${escapeHtml(item.link || '#')}" target="_blank" rel="noopener noreferrer" style="text-decoration: none; color: inherit; display: flex; flex-direction: column; flex-grow: 1; padding: 16px;">
                             <div>
                                 <span class="gallery-badge">${escapeHtml(item.kategori)}</span>
                                 <small class="text-muted d-block mb-1"><i class="fa-regular fa-calendar-days me-1"></i> ${escapeHtml(item.tanggal)}</small>
@@ -945,7 +951,7 @@
                 }
 
                 let cardClickAttr = isBerita
-                    ? `onclick="window.location.href='detail-berita.php?berita=' + encodeURIComponent(buatSlug('${escapeHtml(item.judul).replace(/'/g, "\\'")}'))"`
+                    ? `onclick="bukaBeritaHalamanSama('${escapeHtml(item.judul).replace(/'/g, "\\'")}')"`
                     : "";
                 let beritaClass = isBerita ? "berita-clickable" : "";
 
