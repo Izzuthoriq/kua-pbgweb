@@ -62,13 +62,36 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.08);
         }
 
+        /* Petunjuk geser di layar HP */
+        .mobile-scroll-hint {
+            display: none;
+            background-color: #e8f5e9;
+            color: #006633;
+            border: 1px solid #c3e6cb;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-align: center;
+        }
+
+        /* Wadah scroll horizontal agar struktur tetap melebar seperti di laptop */
+        .org-scroll-wrapper {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 10px;
+        }
+
         /* Styling Bagan & Garis Hirarki */
         .org-tree-container {
             display: flex;
             flex-direction: column;
             align-items: center;
             position: relative;
-            padding: 20px 0;
+            padding: 20px 8px;
+            min-width: 980px;
         }
 
         .org-badge-title {
@@ -170,14 +193,6 @@
         .tag-lainnya { background: #f8d7da; color: #721c24; }
         .tag-penjaga { background: #d1ecf1; color: #0c5460; }
 
-        /* Garis Penghubung Hirarki */
-        .tree-line-vertical {
-            width: 2px;
-            height: 28px;
-            background-color: #006633;
-            margin: 0 auto;
-        }
-
         /* Bagian Atas: Kepala KUA di Tengah + Garis Tengah Komando + Tata Usaha di Kanan */
         .top-command-block {
             width: 100%;
@@ -233,10 +248,6 @@
             align-items: center;
             width: 240px;
             max-width: calc(100% - 32px);
-        }
-
-        .mobile-tu-branch {
-            display: none;
         }
 
         /* Cabang 5 Bagian di Bawah Kepala KUA */
@@ -316,33 +327,8 @@
         }
 
         @media (max-width: 991.98px) {
-            .tu-row-grid {
-                grid-template-columns: 1fr;
-                max-width: 280px;
-            }
-            .tu-left-spacer,
-            .tu-right-branch {
-                display: none;
-            }
-            .center-command-line {
-                grid-column: 1;
-                height: 24px;
-            }
-            .mobile-tu-branch {
-                display: flex;
-                flex-direction: column;
-                align-items: center;
-                width: 240px;
-            }
-            .branches-connector-bar {
-                display: none;
-            }
-            .five-branches-grid {
-                grid-template-columns: 1fr;
-                gap: 24px;
-                padding-top: 12px;
-                max-width: 280px;
-                margin: 0 auto;
+            .mobile-scroll-hint {
+                display: block;
             }
         }
 
@@ -397,9 +383,9 @@
         body.dark-mode .offcanvas-body .nav-link:hover, body.dark-mode .offcanvas-body .nav-link.active { background-color: #2a2a2a !important; color: #2ecc71 !important; }
         body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
         body.dark-mode .dark-mode-box .text-dark { color: #ffffff !important; }
-        body.dark-mode .org-badge-title { background-color: #1a2e22 !important; color: #2ecc71 !important; border-color: #2ecc71 !important; }
+        body.dark-mode .org-badge-title,
+        body.dark-mode .mobile-scroll-hint { background-color: #1a2e22 !important; color: #2ecc71 !important; border-color: #2ecc71 !important; }
         body.dark-mode .org-avatar-box { background-color: #2a2a2a !important; color: #2ecc71 !important; border-color: #444 !important; }
-        body.dark-mode .tree-line-vertical,
         body.dark-mode .center-command-line,
         body.dark-mode .tu-horizontal-connector,
         body.dark-mode .branches-connector-bar::before,
@@ -441,42 +427,48 @@
 
     <!-- STRUKTUR BAGAN HIRARKI -->
     <div class="container-fluid px-lg-4 pb-5">
-        <div class="org-tree-container" id="mainOrgContainer">
+        <div class="mobile-scroll-hint">
+            <i class="fa-solid fa-arrows-left-right me-1"></i> Geser ke kiri atau kanan untuk melihat seluruh bagan struktur
+        </div>
 
-            <!-- KEPALA KUA DI TENGAH + GARIS TENGAH KOMANDO + TATA USAHA DI KANAN -->
-            <div class="top-command-block">
-                <div class="kepala-center-box mb-1">
-                    <div class="org-badge-title"><i class="fa-solid fa-user text-success"></i> PIMPINAN KUA</div>
-                    <div class="org-card-box card-tint-kepala">
-                        <div class="d-flex align-items-center gap-2 w-100">
-                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                            <div class="org-card-content">
-                                <span class="org-role-tag tag-kepala">Kepala KUA Purbalingga</span>
-                                <div class="org-name">Muthohir, S.Pd.I</div>
-                                <small class="text-muted d-block font-monospace org-nip">NIP. 197206131993031003</small>
+        <div class="org-scroll-wrapper">
+            <div class="org-tree-container" id="mainOrgContainer">
+
+                <!-- KEPALA KUA DI TENGAH + GARIS TENGAH KOMANDO + TATA USAHA DI KANAN -->
+                <div class="top-command-block">
+                    <div class="kepala-center-box mb-1">
+                        <div class="org-badge-title"><i class="fa-solid fa-user text-success"></i> PIMPINAN KUA</div>
+                        <div class="org-card-box card-tint-kepala">
+                            <div class="d-flex align-items-center gap-2 w-100">
+                                <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                <div class="org-card-content">
+                                    <span class="org-role-tag tag-kepala">Kepala KUA Purbalingga</span>
+                                    <div class="org-name">Muthohir, S.Pd.I</div>
+                                    <small class="text-muted d-block font-monospace org-nip">NIP. 197206131993031003</small>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="tu-row-grid">
-                    <div class="tu-left-spacer"></div>
+                    <div class="tu-row-grid">
+                        <div class="tu-left-spacer"></div>
 
-                    <!-- Garis vertikal utama tepat di tengah bawah Kepala KUA -->
-                    <div class="center-command-line"></div>
+                        <!-- Garis vertikal utama tepat di tengah bawah Kepala KUA -->
+                        <div class="center-command-line"></div>
 
-                    <!-- Cabang kanan: Tata Usaha -->
-                    <div class="tu-right-branch">
-                        <div class="tu-horizontal-connector"></div>
-                        <div class="tu-card-box-wrap">
-                            <div class="org-badge-title"><i class="fa-solid fa-briefcase text-success"></i> TATA USAHA</div>
-                            <div class="org-card-box card-tint-tu">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-lainnya">Pengolah Data dan Informasi</span>
-                                        <div class="org-name">Bambang Sutriono, S.A.P</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197610102009011014</small>
+                        <!-- Cabang kanan: Tata Usaha -->
+                        <div class="tu-right-branch">
+                            <div class="tu-horizontal-connector"></div>
+                            <div class="tu-card-box-wrap">
+                                <div class="org-badge-title"><i class="fa-solid fa-briefcase text-success"></i> TATA USAHA</div>
+                                <div class="org-card-box card-tint-tu">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-lainnya">Pengolah Data dan Informasi</span>
+                                            <div class="org-name">Bambang Sutriono, S.A.P</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197610102009011014</small>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -484,193 +476,177 @@
                     </div>
                 </div>
 
-                <!-- Versi Mobile untuk Tata Usaha -->
-                <div class="mobile-tu-branch my-2">
-                    <div class="org-badge-title"><i class="fa-solid fa-briefcase text-success"></i> TATA USAHA</div>
-                    <div class="org-card-box card-tint-tu">
-                        <div class="d-flex align-items-center gap-2 w-100">
-                            <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                            <div class="org-card-content">
-                                <span class="org-role-tag tag-lainnya">Pengolah Data dan Informasi</span>
-                                <div class="org-name">Bambang Sutriono, S.A.P</div>
-                                <small class="text-muted d-block font-monospace org-nip">NIP. 197610102009011014</small>
+                <!-- BERCABANG MENJADI 5 BAGIAN -->
+                <div class="five-branches-wrapper">
+                    <div class="branches-connector-bar" aria-hidden="true">
+                        <div class="connector-cell"></div>
+                        <div class="connector-cell"></div>
+                        <div class="connector-cell"></div>
+                        <div class="connector-cell"></div>
+                        <div class="connector-cell"></div>
+                    </div>
+
+                    <div class="five-branches-grid">
+
+                        <!-- 1. PENGHULU (3 DARI ATAS KE BAWAH) -->
+                        <div class="branch-column">
+                            <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGHULU</div>
+                            <div class="branch-stack">
+                                <div class="org-card-box card-tint-penghulu">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                            <div class="org-name">Muthohir, S.Pd.I</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197206131993031003</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-penghulu">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                            <div class="org-name">Izzuthoriqulhaq, S.Ag</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 200004082025051003</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-penghulu">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penghulu">Penghulu</span>
+                                            <div class="org-name">Syafiq Ni'am, S.Ag</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 200009202025051009</small>
+                                        </div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
+
+                        <!-- 2. PENYULUH (4 DARI ATAS KE BAWAH) -->
+                        <div class="branch-column">
+                            <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENYULUH AGAMA ISLAM</div>
+                            <div class="branch-stack">
+                                <div class="org-card-box card-tint-penyuluh">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                            <div class="org-name">Sudirman, S.Kom.I</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197109142023211003</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-penyuluh">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                            <div class="org-name">Siti Suwarti, S.Ag</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197301022009012004</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-penyuluh">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                            <div class="org-name">Sri Agustianingsih, S.Kom.I</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197008123023212003</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-penyuluh">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
+                                            <div class="org-name">Arin Hidayat, S.H.I</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 198501082025211009</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3. PENGOLAH DATA DAN INFORMASI (2 DARI ATAS KE BAWAH) -->
+                        <div class="branch-column">
+                            <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGOLAH DATA DAN INFORMASI</div>
+                            <div class="branch-stack">
+                                <div class="org-card-box card-tint-data">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-admin">Pengolah Data</span>
+                                            <div class="org-name">Miftakhur Rohmah, S.Ag</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197411172014112001</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-data">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-admin">Pengolah Data</span>
+                                            <div class="org-name">Bambang Sutriono, S.A.P</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197610102009011014</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 4. PENGADMINISTRASI PERKANTORAN (2 DARI ATAS KE BAWAH: AGUS, SUMIYATI) -->
+                        <div class="branch-column">
+                            <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGADMINISTRASI PERKANTORAN</div>
+                            <div class="branch-stack">
+                                <div class="org-card-box card-tint-admin">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-admin">Administrasi</span>
+                                            <div class="org-name">Agus Mustaqim</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 198808152025211016</small>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="org-card-box card-tint-admin">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-admin">Administrasi</span>
+                                            <div class="org-name">Sumiyati</div>
+                                            <small class="text-muted d-block font-monospace org-nip">NIP. 197003152007012033</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 5. KEAMANAN DAN KETERTIBAN (SUPONO) -->
+                        <div class="branch-column">
+                            <div class="org-badge-title"><i class="fa-solid fa-shield-halved text-success"></i> KEAMANAN & KETERTIBAN</div>
+                            <div class="branch-stack">
+                                <div class="org-card-box card-tint-keamanan">
+                                    <div class="d-flex align-items-center gap-2 w-100">
+                                        <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
+                                        <div class="org-card-content">
+                                            <span class="org-role-tag tag-penjaga">Penjaga Malam</span>
+                                            <div class="org-name">Supono</div>
+                                            <small class="text-muted d-block font-monospace org-nip">&nbsp;</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
                     </div>
-                    <div class="tree-line-vertical mt-2"></div>
                 </div>
+
             </div>
-
-            <!-- BERCABANG MENJADI 5 BAGIAN -->
-            <div class="five-branches-wrapper">
-                <div class="branches-connector-bar" aria-hidden="true">
-                    <div class="connector-cell"></div>
-                    <div class="connector-cell"></div>
-                    <div class="connector-cell"></div>
-                    <div class="connector-cell"></div>
-                    <div class="connector-cell"></div>
-                </div>
-
-                <div class="five-branches-grid">
-
-                    <!-- 1. PENGHULU (3 DARI ATAS KE BAWAH) -->
-                    <div class="branch-column">
-                        <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGHULU</div>
-                        <div class="branch-stack">
-                            <div class="org-card-box card-tint-penghulu">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penghulu">Penghulu</span>
-                                        <div class="org-name">Muthohir, S.Pd.I</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197206131993031003</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-penghulu">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penghulu">Penghulu</span>
-                                        <div class="org-name">Izzuthoriqulhaq, S.Ag</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 200004082025051003</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-penghulu">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penghulu">Penghulu</span>
-                                        <div class="org-name">Syafiq Ni'am, S.Ag</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 200009202025051009</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 2. PENYULUH (4 DARI ATAS KE BAWAH) -->
-                    <div class="branch-column">
-                        <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENYULUH AGAMA ISLAM</div>
-                        <div class="branch-stack">
-                            <div class="org-card-box card-tint-penyuluh">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
-                                        <div class="org-name">Sudirman, S.Kom.I</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197109142023211003</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-penyuluh">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
-                                        <div class="org-name">Siti Suwarti, S.Ag</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197301022009012004</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-penyuluh">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
-                                        <div class="org-name">Sri Agustianingsih, S.Kom.I</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197008123023212003</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-penyuluh">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penyuluh">Penyuluh Agama</span>
-                                        <div class="org-name">Arin Hidayat, S.H.I</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 198501082025211009</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 3. PENGOLAH DATA DAN INFORMASI (2 DARI ATAS KE BAWAH) -->
-                    <div class="branch-column">
-                        <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGOLAH DATA DAN INFORMASI</div>
-                        <div class="branch-stack">
-                            <div class="org-card-box card-tint-data">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-admin">Pengolah Data</span>
-                                        <div class="org-name">Miftakhur Rohmah, S.Ag</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197411172014112001</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-data">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-admin">Pengolah Data</span>
-                                        <div class="org-name">Bambang Sutriono, S.A.P</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197610102009011014</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 4. PENGADMINISTRASI PERKANTORAN (2 DARI ATAS KE BAWAH: AGUS, SUMIYATI) -->
-                    <div class="branch-column">
-                        <div class="org-badge-title"><i class="fa-solid fa-users text-success"></i> PENGADMINISTRASI PERKANTORAN</div>
-                        <div class="branch-stack">
-                            <div class="org-card-box card-tint-admin">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-admin">Administrasi</span>
-                                        <div class="org-name">Agus Mustaqim</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 198808152025211016</small>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="org-card-box card-tint-admin">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-admin">Administrasi</span>
-                                        <div class="org-name">Sumiyati</div>
-                                        <small class="text-muted d-block font-monospace org-nip">NIP. 197003152007012033</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 5. KEAMANAN DAN KETERTIBAN (SUPONO) -->
-                    <div class="branch-column">
-                        <div class="org-badge-title"><i class="fa-solid fa-shield-halved text-success"></i> KEAMANAN & KETERTIBAN</div>
-                        <div class="branch-stack">
-                            <div class="org-card-box card-tint-keamanan">
-                                <div class="d-flex align-items-center gap-2 w-100">
-                                    <div class="org-avatar-box"><i class="fa-solid fa-user"></i></div>
-                                    <div class="org-card-content">
-                                        <span class="org-role-tag tag-penjaga">Penjaga Malam</span>
-                                        <div class="org-name">Supono</div>
-                                        <small class="text-muted d-block font-monospace org-nip">&nbsp;</small>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                </div>
-            </div>
-
         </div>
     </div>
 
