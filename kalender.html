@@ -256,11 +256,11 @@
                 <div class="tab-pane fade show active" id="manualContent">
                     <form id="formInputJadwal" onsubmit="tambahJadwalManual(event)">
                         <div class="row g-3">
-                            <div class="col-md-4">
+                            <div class="col-md-3">
                                 <label class="form-label small fw-bold">Nama Catin (Putra & Putri)</label>
                                 <input type="text" class="form-control form-control-sm" id="inputNama" placeholder="Contoh: Ahmad & Siti" required>
                             </div>
-                            <div class="col-md-3">
+                            <div class="col-md-2">
                                 <label class="form-label small fw-bold">Tanggal Akad</label>
                                 <input type="date" class="form-control form-control-sm" id="inputTanggal" required>
                             </div>
@@ -271,6 +271,10 @@
                             <div class="col-md-3">
                                 <label class="form-label small fw-bold">Tempat Akad</label>
                                 <input type="text" class="form-control form-control-sm" id="inputTempat" placeholder="Balai Nikah KUA / Rumah" required>
+                            </div>
+                            <div class="col-md-2">
+                                <label class="form-label small fw-bold">Penghulu</label>
+                                <input type="text" class="form-control form-control-sm" id="inputPenghulu" placeholder="Nama Penghulu" required>
                             </div>
                             <div class="col-12 text-end">
                                 <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">
@@ -285,7 +289,7 @@
                 <div class="tab-pane fade" id="uploadContent">
                     <div class="p-3 bg-white rounded-3 border">
                         <p class="small text-muted mb-2">Upload file berformat <b>.csv</b> berisi data jadwal dari Januari s.d Desember.</p>
-                        <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat</code></p>
+                        <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat, Penghulu</code></p>
                         <input type="file" class="form-control form-control-sm mb-3" id="fileCsvInput" accept=".csv">
                         <button type="button" class="btn btn-success btn-sm fw-bold px-4" onclick="prosesUploadFile()">
                             <i class="fa-solid fa-cloud-arrow-up me-1"></i> Proses & Masukkan Jadwal
@@ -429,14 +433,13 @@
         const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
         let defaultJadwal = [
-            { tanggal: "2026-08-15", nama: "Ahmad & Siti", waktu: "08.00 WIB", tempat: "Balai Nikah KUA Purbalingga" },
-            { tanggal: "2026-08-20", nama: "Rian & Dewi", waktu: "10.00 WIB", tempat: "Kediaman Pengantin Wanita" }
+            { tanggal: "2026-08-15", nama: "Ahmad & Siti", waktu: "08.00 WIB", tempat: "Balai Nikah KUA Purbalingga", penghulu: "Mutohir, S.Pd.I" },
+            { tanggal: "2026-08-20", nama: "Rian & Dewi", waktu: "10.00 WIB", tempat: "Kediaman Pengantin Wanita", penghulu: "Syafiq Niami, S.Ag" }
         ];
 
         function normalisasiTanggal(tglStr) {
             if (!tglStr) return "";
-            tglStr = tglStr.trim();
-            // Jika format DD/MM/YYYY atau DD-MM-YYYY
+            tglStr = String(tglStr).trim();
             if (tglStr.includes('/') || (tglStr.split('-')[0].length === 2 && tglStr.split('-')[2]?.length === 4)) {
                 let parts = tglStr.split(/[\/\-]/);
                 if (parts.length === 3) {
@@ -446,7 +449,16 @@
                     return `${y}-${m}-${d}`;
                 }
             }
-            return tglStr; // Sudah YYYY-MM-DD
+            return tglStr;
+        }
+
+        function escapeAttr(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/'/g, "&#39;")
+                .replace(/"/g, "&quot;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;");
         }
 
         function renderKalender() {
@@ -462,13 +474,11 @@
             let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
             let isLogin = sessionStorage.getItem("admin_logged_in") === "true";
 
-            // Hari bulan sebelumnya
             for (let i = firstDay - 1; i >= 0; i--) {
                 let d = prevTotalDays - i;
                 container.innerHTML += `<div class="calendar-cell other-month"><span class="date-number">${d}</span></div>`;
             }
 
-            // Hari bulan aktif
             for (let day = 1; day <= totalDays; day++) {
                 let bulanStr = String(bulanAktif + 1).padStart(2, '0');
                 let dayStr = String(day).padStart(2, '0');
@@ -480,7 +490,13 @@
                 matchedJadwal.forEach((j) => {
                     let globalIndex = jadwalList.findIndex(item => item === j);
                     let deleteBtn = isLogin ? ` <i class="fa-solid fa-trash text-danger ms-1" onclick="hapusJadwal(event, ${globalIndex})" title="Hapus"></i>` : '';
-                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal('${j.nama}', '${j.tanggal}', '${j.waktu}', '${j.tempat}')"><span><i class="fa-solid fa-ring me-1"></i>${j.nama}</span>${deleteBtn}</div>`;
+                    let namaAman = escapeAttr(j.nama);
+                    let tglAman = escapeAttr(j.tanggal);
+                    let waktuAman = escapeAttr(j.waktu);
+                    let tempatAman = escapeAttr(j.tempat);
+                    let penghuluAman = escapeAttr(j.penghulu || "-");
+
+                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal('${namaAman}', '${tglAman}', '${waktuAman}', '${tempatAman}', '${penghuluAman}')"><span><i class="fa-solid fa-ring me-1"></i>${j.nama}</span>${deleteBtn}</div>`;
                 });
 
                 let activeClass = matchedJadwal.length > 0 ? "active-date" : "";
@@ -505,26 +521,28 @@
             renderKalender();
         }
 
-        function bukaDetailJadwal(nama, tanggal, waktu, tempat) {
+        function bukaDetailJadwal(nama, tanggal, waktu, tempat, penghulu) {
             let body = document.getElementById("modalDetailBody");
             body.innerHTML = `
                 <p class="mb-2"><strong>Nama Catin:</strong> <span class="text-success fw-bold">${nama}</span></p>
                 <p class="mb-2"><strong>Tanggal Akad:</strong> ${tanggal}</p>
                 <p class="mb-2"><strong>Waktu:</strong> ${waktu}</p>
-                <p class="mb-0"><strong>Tempat:</strong> ${tempat}</p>
+                <p class="mb-2"><strong>Tempat:</strong> ${tempat}</p>
+                <p class="mb-0"><strong>Penghulu:</strong> ${penghulu || "-"}</p>
             `;
             new bootstrap.Modal(document.getElementById('modalDetailJadwal')).show();
         }
 
         function tambahJadwalManual(e) {
             e.preventDefault();
-            let nama = document.getElementById("inputNama").value;
-            let tanggal = document.getElementById("inputTanggal").value;
-            let waktu = document.getElementById("inputWaktu").value;
-            let tempat = document.getElementById("inputTempat").value;
+            let nama = document.getElementById("inputNama").value.trim();
+            let tanggal = document.getElementById("inputTanggal").value.trim();
+            let waktu = document.getElementById("inputWaktu").value.trim();
+            let tempat = document.getElementById("inputTempat").value.trim();
+            let penghulu = document.getElementById("inputPenghulu").value.trim();
 
             let jadwalList = JSON.parse(localStorage.getItem("kua_jadwal_nikah")) || defaultJadwal;
-            jadwalList.push({ nama, tanggal, waktu, tempat });
+            jadwalList.push({ nama, tanggal, waktu, tempat, penghulu });
             localStorage.setItem("kua_jadwal_nikah", JSON.stringify(jadwalList));
 
             document.getElementById("formInputJadwal").reset();
@@ -554,8 +572,9 @@
                         let nama = row[1].trim();
                         let waktu = row[2].trim();
                         let tempat = row[3].trim();
+                        let penghulu = row[4] ? row[4].trim() : "-";
                         if (tanggal && nama) {
-                            jadwalList.push({ tanggal, nama, waktu, tempat });
+                            jadwalList.push({ tanggal, nama, waktu, tempat, penghulu });
                             count++;
                         }
                     }
