@@ -534,11 +534,11 @@
                     <div class="tab-pane fade show active" id="manualContent">
                         <form id="formInputJadwal" onsubmit="tambahJadwalManual(event)">
                             <div class="row g-3">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <label class="form-label small fw-bold">Nama Catin (Putra & Putri)</label>
                                     <input type="text" class="form-control form-control-sm" id="inputNama" placeholder="Contoh: Ahmad & Siti" required>
                                 </div>
-                                <div class="col-md-2">
+                                <div class="col-md-3">
                                     <label class="form-label small fw-bold">Tanggal Akad</label>
                                     <input type="date" class="form-control form-control-sm" id="inputTanggal" required>
                                 </div>
@@ -560,10 +560,6 @@
                                     <label class="form-label small fw-bold">Tempat Akad</label>
                                     <input type="text" class="form-control form-control-sm" id="inputTempat" placeholder="Balai Nikah KUA / Rumah" required>
                                 </div>
-                                <div class="col-md-2">
-                                    <label class="form-label small fw-bold">Penghulu</label>
-                                    <input type="text" class="form-control form-control-sm" id="inputPenghulu" placeholder="Nama Penghulu" required>
-                                </div>
                                 <div class="col-12 text-end">
                                     <button type="submit" class="btn btn-success btn-sm px-4 fw-bold">
                                         <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Jadwal Nikah
@@ -576,7 +572,7 @@
                     <div class="tab-pane fade" id="uploadContent">
                         <div class="p-3 bg-white rounded-3 border">
                             <p class="small text-muted mb-2">Upload file berformat <b>.csv</b> berisi data jadwal dari Januari s.d Desember.</p>
-                            <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat, Penghulu</code></p>
+                            <p class="small text-danger mb-2">Format Kolom CSV: <code>Tanggal (YYYY-MM-DD), Nama Catin, Waktu, Tempat</code></p>
                             <input type="file" class="form-control form-control-sm mb-3" id="fileCsvInput" accept=".csv">
                             <button type="button" class="btn btn-success btn-sm fw-bold px-4" onclick="prosesUploadFile()">
                                 <i class="fa-solid fa-cloud-arrow-up me-1"></i> Proses & Masukkan Jadwal
@@ -819,7 +815,7 @@
         let bulanAktif = sekarang.getMonth();
         const namaBulan = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 
-        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlCSHkk65KoOknLWxxkk2YC9RnuWiBX5vh5D3CMxrzgv1vM53UY1Y2yS8FCL2Myjwy/exec";
+        const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwIfaDYpo9Pgyy90Nbj-XgjG4Q8zlDsufN45Q2esEZS_bXgkpJwmZFAxcPx4ksZV_HMFA/exec";
         const BERITA_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwmNi_C79GJaKbvCdeJADH09LIbQOlhW6kKafCb54PtifwhbtdiiaF-t3f2Fv4YhhildQ/exec";
 
         let globalJadwalList = [];
@@ -943,7 +939,7 @@
 
         function normalisasiTanggal(tglStr) {
             if (!tglStr) return "";
-            tglStr = String(tglStr).trim();
+            tglStr = tglStr.trim();
             if (tglStr.includes('/') || (tglStr.split('-')[0].length === 2 && tglStr.split('-')[2]?.length === 4)) {
                 let parts = tglStr.split(/[\/\-]/);
                 if (parts.length === 3) {
@@ -993,13 +989,7 @@
 
                 matchedJadwal.forEach((j) => {
                     let deleteBtn = isLogin ? ` <i class="fa-solid fa-trash text-danger ms-1" onclick="hapusJadwal(event, ${j.rowNumber})" title="Hapus"></i>` : '';
-                    let namaAman = escapeHtml(j.nama).replace(/'/g, "\\'");
-                    let tglAman = escapeHtml(j.tanggal).replace(/'/g, "\\'");
-                    let waktuAman = escapeHtml(j.waktu).replace(/'/g, "\\'");
-                    let tempatAman = escapeHtml(j.tempat).replace(/'/g, "\\'");
-                    let penghuluAman = escapeHtml(j.penghulu || "-").replace(/'/g, "\\'");
-
-                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal(${j.rowNumber}, '${namaAman}', '${tglAman}', '${waktuAman}', '${tempatAman}', '${penghuluAman}')"><span><i class="fa-solid fa-ring me-1"></i>${escapeHtml(j.nama)}</span>${deleteBtn}</div>`;
+                    badgeHTML += `<div class="nikah-badge" onclick="bukaDetailJadwal(${j.rowNumber}, '${j.nama}', '${j.tanggal}', '${j.waktu}', '${j.tempat}')"><span><i class="fa-solid fa-ring me-1"></i>${j.nama}</span>${deleteBtn}</div>`;
                 });
 
                 let activeClass = matchedJadwal.length > 0 ? "active-date" : "";
@@ -1046,32 +1036,25 @@
             eyeIcon.className = "fa-solid fa-eye";
         }
 
-        function bukaDetailJadwal(rowNumber, nama, tanggal, waktu, tempat, penghulu) {
+        function bukaDetailJadwal(rowNumber, nama, tanggal, waktu, tempat) {
             currentEditRowNumber = rowNumber;
             let body = document.getElementById("modalDetailBody");
             let isLogin = sessionStorage.getItem("admin_logged_in") === "true";
 
-            let namaEdit = escapeHtml(nama).replace(/'/g, "\\'");
-            let tglEdit = escapeHtml(tanggal).replace(/'/g, "\\'");
-            let waktuEdit = escapeHtml(waktu).replace(/'/g, "\\'");
-            let tempatEdit = escapeHtml(tempat).replace(/'/g, "\\'");
-            let penghuluEdit = escapeHtml(penghulu || "-").replace(/'/g, "\\'");
-
             let editButtonHTML = isLogin ? `
                 <hr class="my-3">
                 <div class="text-end">
-                    <button class="btn btn-warning btn-sm fw-bold text-dark" onclick="aktifkanFormEdit('${namaEdit}', '${tglEdit}', '${waktuEdit}', '${tempatEdit}', '${penghuluEdit}')">
+                    <button class="btn btn-warning btn-sm fw-bold text-dark" onclick="aktifkanFormEdit('${nama}', '${tanggal}', '${waktu}', '${tempat}')">
                         <i class="fa-solid fa-pen-to-square me-1"></i> Edit Jadwal Ini
                     </button>
                 </div>` : '';
 
             body.innerHTML = `
                 <div id="viewModeContent">
-                    <p class="mb-2"><strong>Nama Catin:</strong> <span class="text-success fw-bold">${escapeHtml(nama)}</span></p>
-                    <p class="mb-2"><strong>Tanggal Akad:</strong> ${escapeHtml(tanggal)}</p>
-                    <p class="mb-2"><strong>Waktu:</strong> ${escapeHtml(waktu)}</p>
-                    <p class="mb-2"><strong>Tempat:</strong> ${escapeHtml(tempat)}</p>
-                    <p class="mb-0"><strong>Penghulu:</strong> ${escapeHtml(penghulu || "-")}</p>
+                    <p class="mb-2"><strong>Nama Catin:</strong> <span class="text-success fw-bold">${nama}</span></p>
+                    <p class="mb-2"><strong>Tanggal Akad:</strong> ${tanggal}</p>
+                    <p class="mb-2"><strong>Waktu:</strong> ${waktu}</p>
+                    <p class="mb-0"><strong>Tempat:</strong> ${tempat}</p>
                     ${editButtonHTML}
                 </div>
                 <div id="editModeContent" style="display: none;"></div>
@@ -1079,7 +1062,7 @@
             new bootstrap.Modal(document.getElementById('modalDetailJadwal')).show();
         }
 
-        function aktifkanFormEdit(nama, tanggal, waktu, tempat, penghulu) {
+        function aktifkanFormEdit(nama, tanggal, waktu, tempat) {
             let editDiv = document.getElementById("editModeContent");
             document.getElementById("viewModeContent").style.display = "none";
             editDiv.style.display = "block";
@@ -1088,16 +1071,16 @@
                 <h6 class="fw-bold text-kemenag mb-3"><i class="fa-solid fa-pen-to-square me-1"></i> Edit Data Akad Nikah</h6>
                 <div class="mb-2">
                     <label class="form-label small fw-bold">Nama Catin</label>
-                    <input type="text" class="form-control form-control-sm" id="editNama" value="${escapeHtml(nama)}" required>
+                    <input type="text" class="form-control form-control-sm" id="editNama" value="${nama}" required>
                 </div>
                 <div class="mb-2">
                     <label class="form-label small fw-bold">Tanggal Akad</label>
-                    <input type="date" class="form-control form-control-sm" id="editTanggal" value="${escapeHtml(tanggal)}" required>
+                    <input type="date" class="form-control form-control-sm" id="editTanggal" value="${tanggal}" required>
                 </div>
                 <div class="mb-2">
                     <label class="form-label small fw-bold">Waktu / Jam</label>
                     <select class="form-select form-select-sm" id="editWaktu" required>
-                        <option value="${escapeHtml(waktu)}" selected>${escapeHtml(waktu)} (Terpilih)</option>
+                        <option value="${waktu}" selected>${waktu} (Terpilih)</option>
                         <option value="08.00 WIB">08.00 WIB</option>
                         <option value="09.00 WIB">09.00 WIB</option>
                         <option value="10.00 WIB">10.00 WIB</option>
@@ -1107,13 +1090,9 @@
                         <option value="15.00 WIB">15.00 WIB</option>
                     </select>
                 </div>
-                <div class="mb-2">
-                    <label class="form-label small fw-bold">Tempat Akad</label>
-                    <input type="text" class="form-control form-control-sm" id="editTempat" value="${escapeHtml(tempat)}" required>
-                </div>
                 <div class="mb-3">
-                    <label class="form-label small fw-bold">Penghulu</label>
-                    <input type="text" class="form-control form-control-sm" id="editPenghulu" value="${escapeHtml(penghulu || "-")}" required>
+                    <label class="form-label small fw-bold">Tempat Akad</label>
+                    <input type="text" class="form-control form-control-sm" id="editTempat" value="${tempat}" required>
                 </div>
                 <div class="d-flex justify-content-end gap-2">
                     <button type="button" class="btn btn-secondary btn-sm" onclick="batalEdit()">Batal</button>
@@ -1137,13 +1116,12 @@
         }
 
         async function simpanPerubahanJadwal() {
-            let newNama = document.getElementById("editNama").value.trim();
-            let newTanggal = document.getElementById("editTanggal").value.trim();
-            let newWaktu = document.getElementById("editWaktu").value.trim();
-            let newTempat = document.getElementById("editTempat").value.trim();
-            let newPenghulu = document.getElementById("editPenghulu").value.trim();
+            let newNama = document.getElementById("editNama").value;
+            let newTanggal = document.getElementById("editTanggal").value;
+            let newWaktu = document.getElementById("editWaktu").value;
+            let newTempat = document.getElementById("editTempat").value;
 
-            if (!newNama || !newTanggal || !newWaktu || !newTempat || !newPenghulu) {
+            if (!newNama || !newTanggal || !newWaktu || !newTempat) {
                 alert("Semua kolom harus diisi!");
                 return;
             }
@@ -1154,8 +1132,7 @@
                 tanggal: newTanggal,
                 nama: newNama,
                 waktu: newWaktu,
-                tempat: newTempat,
-                penghulu: newPenghulu
+                tempat: newTempat
             });
 
             bootstrap.Modal.getInstance(document.getElementById('modalDetailJadwal')).hide();
@@ -1165,13 +1142,12 @@
 
         async function tambahJadwalManual(e) {
             e.preventDefault();
-            let nama = document.getElementById("inputNama").value.trim();
-            let tanggal = document.getElementById("inputTanggal").value.trim();
-            let waktu = document.getElementById("inputWaktu").value.trim();
-            let tempat = document.getElementById("inputTempat").value.trim();
-            let penghulu = document.getElementById("inputPenghulu").value.trim();
+            let nama = document.getElementById("inputNama").value;
+            let tanggal = document.getElementById("inputTanggal").value;
+            let waktu = document.getElementById("inputWaktu").value;
+            let tempat = document.getElementById("inputTempat").value;
 
-            await kirimKeServer({ action: "add", tanggal, nama, waktu, tempat, penghulu });
+            await kirimKeServer({ action: "add", tanggal, nama, waktu, tempat });
             document.getElementById("formInputJadwal").reset();
             alert("Berhasil! Jadwal nikah disimpan ke Google Sheets.");
             renderKalender();
@@ -1199,8 +1175,7 @@
                         let nama = row[1].trim();
                         let waktu = row[2].trim();
                         let tempat = row[3].trim();
-                        let penghulu = row[4] ? row[4].trim() : "-";
-                        if (tanggal && nama) items.push({ tanggal, nama, waktu, tempat, penghulu });
+                        if (tanggal && nama) items.push({ tanggal, nama, waktu, tempat });
                     }
                 }
 
