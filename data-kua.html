@@ -7,6 +7,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
     <style>
         .bg-kemenag { background-color: #006633; }
         .text-kemenag { color: #006633; }
@@ -94,9 +95,17 @@
             padding: 24px;
         }
 
+        .year-block-card {
+            background: #ffffff;
+            border: 1px solid #e3ece6;
+            border-radius: 16px;
+            padding: 22px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+        }
+
         .stat-box {
             border-radius: 14px;
-            padding: 18px;
+            padding: 16px 18px;
             border: 1px solid #d4edda;
             background: #f4fbf6;
             height: 100%;
@@ -138,7 +147,7 @@
         .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
 
         body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
-        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .data-card, body.dark-mode .menu-tile-card { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .data-card, body.dark-mode .menu-tile-card, body.dark-mode .year-block-card { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
         body.dark-mode .menu-tile-card { border-top-color: #2ecc71 !important; }
         body.dark-mode .menu-tile-icon { background: #1a2e22; color: #2ecc71; }
         body.dark-mode .brand-text-lg, body.dark-mode .text-kemenag { color: #2ecc71 !important; }
@@ -188,7 +197,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Nikah')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-ring"></i></span>
                         <h5 class="fw-bold mb-1">Data Nikah</h5>
-                        <p class="text-muted small mb-0">Rekap akad di kantor &amp; di luar KUA, bulanan, serta grafik</p>
+                        <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun &amp; rincian bulanan (Kantor vs Luar)</p>
                     </button>
                 </div>
 
@@ -284,13 +293,16 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
+        if (window.Chart && window.ChartDataLabels) {
+            Chart.register(window.ChartDataLabels);
+        }
+
         const DATA_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwqe5_y2toufiGaol3yN6TbH7afvyrK3nGkO-x9Y2t5LxYubnJvOGfO-0XDW5SLj0zi/exec";
 
         let cacheSheetData = null;
         let aktifSheet = null;
-        let tahunTerpilihNikah = null;
-        let chartNikahInstance = null;
-        let chartTrenBulanInstance = null;
+        let tahunFilterNikah = "SEMUA";
+        let nikahCharts = [];
 
         let filterState = {
             search: "",
@@ -411,6 +423,9 @@
         async function bukaDataSheet(namaSheet) {
             aktifSheet = namaSheet;
             filterState = { search: "", wilayah: "", subFilter1: "", subFilter2: "" };
+            if (namaSheet === "Nikah") {
+                tahunFilterNikah = "SEMUA";
+            }
 
             document.getElementById("menuSelectorSection").style.display = "none";
             document.getElementById("detailDataSection").style.display = "block";
@@ -435,18 +450,18 @@
             }
         }
 
+        function bersihkanChartsNikah() {
+            nikahCharts.forEach((ch) => {
+                try { ch.destroy(); } catch (e) {}
+            });
+            nikahCharts = [];
+        }
+
         function kembaliKeMenuData() {
             aktifSheet = null;
+            bersihkanChartsNikah();
             document.getElementById("detailDataSection").style.display = "none";
             document.getElementById("menuSelectorSection").style.display = "block";
-            if (chartNikahInstance) {
-                chartNikahInstance.destroy();
-                chartNikahInstance = null;
-            }
-            if (chartTrenBulanInstance) {
-                chartTrenBulanInstance.destroy();
-                chartTrenBulanInstance = null;
-            }
         }
 
         function renderSheetAktif() {
@@ -461,243 +476,206 @@
         }
 
         function renderTabNikah(rows) {
+            bersihkanChartsNikah();
             const area = document.getElementById("contentArea");
             if (!rows.length) {
                 area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Nikah.</div>`;
                 return;
             }
 
-            const years = rows.map((r) => String(getField(r, ["Tahun"]) ?? "")).filter(Boolean);
-            if (!tahunTerpilihNikah || !years.includes(tahunTerpilihNikah)) {
-                tahunTerpilihNikah = years[years.length - 1];
-            }
+            const sortedRows = [...rows].sort((a, b) => toNumber(getField(b, ["Tahun"])) - toNumber(getField(a, ["Tahun"])));
+            const years = sortedRows.map((r) => String(getField(r, ["Tahun"]) ?? "")).filter(Boolean);
 
-            const rowTahun = rows.find((r) => String(getField(r, ["Tahun"])) === String(tahunTerpilihNikah)) || rows[0];
-            const nikahKua = toNumber(getField(rowTahun, ["Nikah di KUA"]));
-            const nikahLuar = toNumber(getField(rowTahun, ["Nikah di luar KUA"]));
-            const jumlahRaw = getField(rowTahun, ["Jumlah"]);
-            const jumlahTahun = jumlahRaw !== "" && jumlahRaw !== undefined ? toNumber(jumlahRaw) : nikahKua + nikahLuar;
+            const displayedRows = tahunFilterNikah === "SEMUA"
+                ? sortedRows
+                : sortedRows.filter((r) => String(getField(r, ["Tahun"])) === String(tahunFilterNikah));
 
-            const persenKua = jumlahTahun > 0 ? ((nikahKua / jumlahTahun) * 100).toFixed(1) : "0.0";
-            const persenLuar = jumlahTahun > 0 ? ((nikahLuar / jumlahTahun) * 100).toFixed(1) : "0.0";
+            const yearSelectOptions = `
+                <option value="SEMUA" ${tahunFilterNikah === "SEMUA" ? "selected" : ""}>Semua Tahun (${years.join(", ")})</option>
+                ${years.map((y) => `<option value="${escapeHtml(y)}" ${tahunFilterNikah === y ? "selected" : ""}>Tahun ${escapeHtml(y)}</option>`).join("")}
+            `;
 
-            const bulanStats = BULAN_LIST.map((b) => {
-                const kantor = toNumber(getField(rowTahun, [`${b} K`]));
-                const luar = toNumber(getField(rowTahun, [`${b} L`]));
-                return { bulan: b, kantor, luar, total: kantor + luar };
-            });
+            const blocksHtml = displayedRows.map((rowTahun, idx) => {
+                const tahunLabel = String(getField(rowTahun, ["Tahun"]) ?? "-");
+                const nikahKantor = toNumber(getField(rowTahun, ["Nikah di KUA"]));
+                const nikahLuar = toNumber(getField(rowTahun, ["Nikah di luar KUA"]));
+                const jumlahRaw = getField(rowTahun, ["Jumlah"]);
+                const jumlahPeristiwa = jumlahRaw !== "" && jumlahRaw !== undefined ? toNumber(jumlahRaw) : nikahKantor + nikahLuar;
 
-            const bulanAktifCount = bulanStats.filter((item) => item.total > 0).length;
-            const rataPerBulan = bulanAktifCount > 0 ? (jumlahTahun / bulanAktifCount).toFixed(1) : "0.0";
-            const bulanTertinggi = bulanStats.reduce(
-                (max, curr) => (curr.total > max.total ? curr : max),
-                { bulan: "-", total: 0 }
-            );
+                const pctKantor = jumlahPeristiwa > 0 ? ((nikahKantor / jumlahPeristiwa) * 100).toFixed(1) : "0.0";
+                const pctLuar = jumlahPeristiwa > 0 ? ((nikahLuar / jumlahPeristiwa) * 100).toFixed(1) : "0.0";
 
-            const tahunOptions = years
-                .map((y) => `<option value="${escapeHtml(y)}" ${y === tahunTerpilihNikah ? "selected" : ""}>Tahun ${escapeHtml(y)}</option>`)
-                .join("");
+                const bulanData = BULAN_LIST.map((b) => {
+                    const kantor = toNumber(getField(rowTahun, [`${b} K`]));
+                    const luar = toNumber(getField(rowTahun, [`${b} L`]));
+                    return { bulan: b, kantor, luar, total: kantor + luar };
+                });
 
-            const bulanCards = bulanStats.map((item) => {
-                const pctK = item.total > 0 ? Math.round((item.kantor / item.total) * 100) : 0;
-                const pctL = item.total > 0 ? 100 - pctK : 0;
+                const canvasId = `chartNikahTahun_${idx}_${tahunLabel.replace(/[^a-zA-Z0-9]/g, "")}`;
+
+                const rincianRowsHtml = bulanData.map((m) => `
+                    <tr>
+                        <td class="fw-semibold">${escapeHtml(m.bulan)} ${escapeHtml(tahunLabel)}</td>
+                        <td class="text-end">${m.kantor}</td>
+                        <td class="text-end">${m.luar}</td>
+                        <td class="text-end fw-bold">${m.total}</td>
+                    </tr>
+                `).join("");
 
                 return `
-                    <div class="col-12 col-sm-6 col-md-4 col-xl-3">
-                        <div class="p-3 rounded-3 border bg-white dark-mode-box h-100">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
-                                <span class="fw-bold text-kemenag">${item.bulan} ${escapeHtml(tahunTerpilihNikah)}</span>
-                                <span class="badge badge-soft-green rounded-pill px-2 py-1">Total: ${item.total}</span>
+                    <div class="year-block-card mb-4">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pb-3 mb-3 border-bottom">
+                            <div>
+                                <h4 class="fw-bold text-kemenag mb-0">TAHUN ${escapeHtml(tahunLabel)}</h4>
+                                <small class="text-muted">Rekapitulasi peristiwa nikah di kantor &amp; di luar KUA beserta rincian bulanan</small>
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <div class="stat-box">
+                                    <small class="text-muted d-block mb-1">Jumlah Peristiwa Nikah</small>
+                                    <div class="fs-3 fw-bold text-dark dark-mode-text">${jumlahPeristiwa}</div>
+                                    <small class="text-muted">Akumulasi tahun ${escapeHtml(tahunLabel)}</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-box">
+                                    <small class="text-muted d-block mb-1">Nikah di Kantor (KUA)</small>
+                                    <div class="fs-3 fw-bold text-kemenag">${nikahKantor}</div>
+                                    <small class="text-success fw-semibold">${pctKantor}% dari jumlah peristiwa</small>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="stat-box">
+                                    <small class="text-muted d-block mb-1">Nikah di Luar KUA</small>
+                                    <div class="fs-3 fw-bold text-warning">${nikahLuar}</div>
+                                    <small class="text-warning fw-semibold">${pctLuar}% dari jumlah peristiwa</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row g-4 align-items-start">
+                            <div class="col-lg-7">
+                                <div class="p-3 rounded-3 border bg-white dark-mode-box">
+                                    <div class="text-center mb-2">
+                                        <h6 class="fw-bold mb-0">Data Peristiwa Nikah</h6>
+                                        <small class="text-muted">di dalam dan di luar KUA — Tahun ${escapeHtml(tahunLabel)}</small>
+                                    </div>
+                                    <div style="height: 310px;">
+                                        <canvas id="${canvasId}"></canvas>
+                                    </div>
+                                </div>
                             </div>
 
-                            <div class="d-flex justify-content-between align-items-center small py-1 border-bottom">
-                                <span class="text-muted"><i class="fa-solid fa-building text-success me-1"></i>Di Kantor</span>
-                                <span class="fw-bold">${item.kantor} <small class="text-muted fw-normal">(${pctK}%)</small></span>
-                            </div>
-
-                            <div class="d-flex justify-content-between align-items-center small py-1">
-                                <span class="text-muted"><i class="fa-solid fa-house-chimney text-warning me-1"></i>Di Luar KUA</span>
-                                <span class="fw-bold">${item.luar} <small class="text-muted fw-normal">(${pctL}%)</small></span>
-                            </div>
-
-                            <div class="progress mt-2" style="height: 6px; background-color: #eef2ef;">
-                                <div class="progress-bar bg-success" style="width: ${pctK}%"></div>
-                                <div class="progress-bar bg-warning" style="width: ${pctL}%"></div>
+                            <div class="col-lg-5">
+                                <div class="table-responsive table-responsive-sticky">
+                                    <table class="table table-sm table-bordered table-hover align-middle mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>Bulan</th>
+                                                <th class="text-end">Di Kantor</th>
+                                                <th class="text-end">Di Luar KUA</th>
+                                                <th class="text-end">Jumlah</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            ${rincianRowsHtml}
+                                            <tr class="table-success fw-bold">
+                                                <td>Total ${escapeHtml(tahunLabel)}</td>
+                                                <td class="text-end">${nikahKantor}</td>
+                                                <td class="text-end">${nikahLuar}</td>
+                                                <td class="text-end">${jumlahPeristiwa}</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
                         </div>
                     </div>
                 `;
             }).join("");
 
-            const headers = Object.keys(rows[0]);
-            const theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-            const tbodyHtml = rows.map((r) => {
-                const tds = headers.map((h) => `<td>${escapeHtml(r[h])}</td>`).join("");
-                return `<tr>${tds}</tr>`;
-            }).join("");
-
             area.innerHTML = `
                 <div class="data-card mb-4">
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
                         <div>
-                            <h5 class="fw-bold text-kemenag mb-0">Statistik &amp; Rekap Nikah</h5>
-                            <small class="text-muted">Perbandingan akad di kantor (KUA) dan di luar kantor per tahun &amp; bulan</small>
+                            <h5 class="fw-bold text-kemenag mb-0">Statistik Peristiwa Nikah Per Tahun</h5>
+                            <small class="text-muted">Ditampilkan per tahun lengkap dengan grafik bulanan &amp; rincian per bulan</small>
                         </div>
-                        <select class="form-select form-select-sm w-auto fw-bold" onchange="gantiTahunNikah(this.value)">
-                            ${tahunOptions}
-                        </select>
-                    </div>
-
-                    <div class="row g-3 mb-4">
-                        <div class="col-sm-6 col-lg-3">
-                            <div class="stat-box">
-                                <small class="text-muted d-block mb-1">Nikah di Kantor (${escapeHtml(tahunTerpilihNikah)})</small>
-                                <div class="fs-3 fw-bold text-kemenag">${nikahKua}</div>
-                                <small class="text-success fw-semibold">${persenKua}% dari total tahunan</small>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-3">
-                            <div class="stat-box">
-                                <small class="text-muted d-block mb-1">Nikah di Luar KUA (${escapeHtml(tahunTerpilihNikah)})</small>
-                                <div class="fs-3 fw-bold">${nikahLuar}</div>
-                                <small class="text-warning fw-semibold">${persenLuar}% dari total tahunan</small>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-3">
-                            <div class="stat-box">
-                                <small class="text-muted d-block mb-1">Total Akad (${escapeHtml(tahunTerpilihNikah)})</small>
-                                <div class="fs-3 fw-bold">${jumlahTahun}</div>
-                                <small class="text-muted">Rata-rata ${rataPerBulan} / bulan aktif</small>
-                            </div>
-                        </div>
-                        <div class="col-sm-6 col-lg-3">
-                            <div class="stat-box">
-                                <small class="text-muted d-block mb-1">Bulan Tertinggi (${escapeHtml(tahunTerpilihNikah)})</small>
-                                <div class="fs-3 fw-bold text-kemenag">${bulanTertinggi.bulan}</div>
-                                <small class="text-muted">${bulanTertinggi.total} pelaksanaan akad</small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-                        <h6 class="fw-bold mb-0">Rincian Bulanan (${escapeHtml(tahunTerpilihNikah)})</h6>
-                        <div class="d-flex gap-3 small">
-                            <span><i class="fa-solid fa-square text-success me-1"></i>Di Kantor</span>
-                            <span><i class="fa-solid fa-square text-warning me-1"></i>Di Luar KUA</span>
-                        </div>
-                    </div>
-                    <div class="row g-3 mb-4">${bulanCards}</div>
-
-                    <div class="row g-4 pt-3 border-top">
-                        <div class="col-lg-7">
-                            <h6 class="fw-bold mb-3">Tren Bulanan Tahun ${escapeHtml(tahunTerpilihNikah)} (Di Kantor vs Di Luar KUA)</h6>
-                            <div style="height: 300px;">
-                                <canvas id="chartTrenBulan"></canvas>
-                            </div>
-                        </div>
-                        <div class="col-lg-5">
-                            <h6 class="fw-bold mb-3">Perbandingan Antar Tahun</h6>
-                            <div style="height: 300px;">
-                                <canvas id="chartNikah"></canvas>
-                            </div>
+                        <div class="d-flex align-items-center gap-2">
+                            <label class="small fw-bold mb-0">Tampilan Tahun:</label>
+                            <select class="form-select form-select-sm w-auto fw-bold" onchange="gantiTahunFilterNikah(this.value)">
+                                ${yearSelectOptions}
+                            </select>
                         </div>
                     </div>
                 </div>
 
-                <div class="data-card">
-                    <h6 class="fw-bold text-kemenag mb-3">Tabel Lengkap Sheet Nikah</h6>
-                    <div class="table-responsive table-responsive-sticky">
-                        <table class="table table-bordered table-hover align-middle mb-0">
-                            <thead><tr>${theadHtml}</tr></thead>
-                            <tbody>${tbodyHtml}</tbody>
-                        </table>
-                    </div>
-                </div>
+                ${blocksHtml}
             `;
 
-            renderChartTrenBulan(bulanStats);
-            renderChartNikah(rows);
+            displayedRows.forEach((rowTahun, idx) => {
+                const tahunLabel = String(getField(rowTahun, ["Tahun"]) ?? "-");
+                const canvasId = `chartNikahTahun_${idx}_${tahunLabel.replace(/[^a-zA-Z0-9]/g, "")}`;
+                const bulanData = BULAN_LIST.map((b) => ({
+                    bulan: b,
+                    kantor: toNumber(getField(rowTahun, [`${b} K`])),
+                    luar: toNumber(getField(rowTahun, [`${b} L`]))
+                }));
+                renderChartNikahPerTahun(canvasId, bulanData);
+            });
         }
 
-        function gantiTahunNikah(tahun) {
-            tahunTerpilihNikah = tahun;
+        function gantiTahunFilterNikah(val) {
+            tahunFilterNikah = val;
             renderTabNikah((cacheSheetData && cacheSheetData["Nikah"]) || []);
         }
 
-        function renderChartTrenBulan(bulanStats) {
-            const ctx = document.getElementById("chartTrenBulan");
-            if (!ctx) return;
+        function renderChartNikahPerTahun(canvasId, bulanData) {
+            const ctx = document.getElementById(canvasId);
+            if (!ctx || !window.Chart) return;
 
-            if (chartTrenBulanInstance) {
-                chartTrenBulanInstance.destroy();
-            }
-
-            chartTrenBulanInstance = new Chart(ctx, {
+            const chart = new Chart(ctx, {
                 type: "bar",
                 data: {
-                    labels: bulanStats.map((b) => b.bulan),
+                    labels: bulanData.map((d) => d.bulan),
                     datasets: [
                         {
-                            label: "Di Kantor",
-                            data: bulanStats.map((b) => b.kantor),
+                            label: "Nikah di KUA",
+                            data: bulanData.map((d) => d.kantor),
                             backgroundColor: "#006633",
-                            borderRadius: 5
+                            borderRadius: 4
                         },
                         {
-                            label: "Di Luar KUA",
-                            data: bulanStats.map((b) => b.luar),
-                            backgroundColor: "#f0ad4e",
-                            borderRadius: 5
+                            label: "Nikah di luar KUA",
+                            data: bulanData.map((d) => d.luar),
+                            backgroundColor: "#e74c3c",
+                            borderRadius: 4
                         }
                     ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: { legend: { position: "top" } },
-                    scales: { y: { beginAtZero: true } }
-                }
-            });
-        }
-
-        function renderChartNikah(rows) {
-            const ctx = document.getElementById("chartNikah");
-            if (!ctx) return;
-
-            if (chartNikahInstance) {
-                chartNikahInstance.destroy();
-            }
-
-            const labels = rows.map((r) => String(getField(r, ["Tahun"]) ?? ""));
-            const dataKua = rows.map((r) => toNumber(getField(r, ["Nikah di KUA"])));
-            const dataLuar = rows.map((r) => toNumber(getField(r, ["Nikah di luar KUA"])));
-
-            chartNikahInstance = new Chart(ctx, {
-                type: "bar",
-                data: {
-                    labels,
-                    datasets: [
-                        {
-                            label: "Di Kantor",
-                            data: dataKua,
-                            backgroundColor: "#006633",
-                            borderRadius: 6
-                        },
-                        {
-                            label: "Di Luar KUA",
-                            data: dataLuar,
-                            backgroundColor: "#f0ad4e",
-                            borderRadius: 6
+                    layout: { padding: { top: 18 } },
+                    plugins: {
+                        legend: { position: "bottom" },
+                        datalabels: {
+                            anchor: "end",
+                            align: "top",
+                            offset: 2,
+                            font: { weight: "bold", size: 10 },
+                            formatter: (value) => value
                         }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { position: "top" } },
-                    scales: { y: { beginAtZero: true } }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
                 }
             });
+
+            nikahCharts.push(chart);
         }
 
         function buildUniqueOptions(rows, fieldName) {
