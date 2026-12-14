@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data KUA - KUA Kecamatan Purbalingga</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <style>
+        .bg-kemenag { background-color: #006633; }
+        .text-kemenag { color: #006633; }
+
+        .navbar-white-clean {
+            background-color: #ffffff;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            padding: 12px 0;
+        }
+        .brand-text-sm { font-size: 11px; letter-spacing: 0.5px; color: #666; text-transform: uppercase; }
+        .brand-text-lg { font-size: 19px; font-weight: 800; line-height: 1.1; color: #006633; }
+        .brand-text-sub { font-size: 12px; color: #555; }
+
+        .btn-icon-square-light {
+            height: 42px;
+            background: #f1f3f5;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            color: #333;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            padding: 0 14px;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-icon-square-light:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
+        .page-title-banner {
+            background: linear-gradient(135deg, #006633 0%, #004724 100%);
+            color: white;
+            padding: 36px 0;
+            margin-bottom: 28px;
+            border-radius: 0 0 22px 22px;
+            box-shadow: 0 6px 18px rgba(0,102,51,0.14);
+        }
+
+        .data-card {
+            background: #ffffff;
+            border-radius: 16px;
+            border: 1px solid #e6ece8;
+            box-shadow: 0 5px 18px rgba(0,0,0,0.04);
+            padding: 24px;
+        }
+
+        .stat-box {
+            border-radius: 14px;
+            padding: 18px;
+            border: 1px solid #d4edda;
+            background: #f4fbf6;
+            height: 100%;
+        }
+
+        .filter-panel {
+            background: #f8fbf9;
+            border: 1px solid #dcebe2;
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 20px;
+        }
+
+        .sheet-pills .nav-link {
+            border-radius: 50px;
+            font-weight: 600;
+            color: #006633;
+            background: #ffffff;
+            border: 1px solid #c3e6cb;
+            padding: 8px 18px;
+            transition: all 0.2s ease;
+        }
+        .sheet-pills .nav-link:hover {
+            background: #e8f5e9;
+        }
+        .sheet-pills .nav-link.active {
+            background-color: #006633 !important;
+            color: #ffffff !important;
+            border-color: #006633 !important;
+            box-shadow: 0 4px 10px rgba(0,102,51,0.22);
+        }
+
+        .table-responsive-sticky thead th {
+            background-color: #006633;
+            color: #ffffff;
+            white-space: nowrap;
+            font-size: 13px;
+            vertical-align: middle;
+        }
+        .table-responsive-sticky td {
+            font-size: 13px;
+            vertical-align: middle;
+        }
+
+        .badge-soft-green {
+            background-color: #e6f4ea;
+            color: #137333;
+            font-weight: 600;
+        }
+        .badge-soft-amber {
+            background-color: #fef7e0;
+            color: #b06000;
+            font-weight: 600;
+        }
+
+        .offcanvas-header { background-color: #006633; color: white; }
+        .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; }
+        .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
+
+        body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .data-card { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .brand-text-lg, body.dark-mode .text-kemenag { color: #2ecc71 !important; }
+        body.dark-mode .brand-text-sm, body.dark-mode .brand-text-sub, body.dark-mode .text-muted { color: #aaa !important; }
+        body.dark-mode .btn-icon-square-light { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .stat-box, body.dark-mode .filter-panel { background: #1a261f !important; border-color: #2d4235 !important; color: #fff !important; }
+        body.dark-mode .sheet-pills .nav-link { background: #1e1e1e; color: #2ecc71; border-color: #333; }
+        body.dark-mode .table { color: #e0e0e0 !important; border-color: #333 !important; }
+        body.dark-mode .form-control, body.dark-mode .form-select { background-color: #252525; color: #fff; border-color: #444; }
+        body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+    </style>
+</head>
+<body style="background-color: #f8f9fa;">
+
+    <nav class="navbar-white-clean sticky-top">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a href="index.html" class="d-flex align-items-center text-decoration-none">
+                <img src="img/logo-kemenag.jpeg" alt="Logo Kemenag" width="42" height="42" class="me-3">
+                <div>
+                    <div class="brand-text-sm">KEMENTERIAN AGAMA RI</div>
+                    <div class="brand-text-lg">KUA Purbalingga</div>
+                    <div class="brand-text-sub">Kabupaten Purbalingga</div>
+                </div>
+            </a>
+
+            <div class="d-flex align-items-center gap-2">
+                <a href="index.html" class="btn-icon-square-light" title="Kembali ke Beranda">
+                    <i class="fa-solid fa-house"></i>
+                </a>
+                <button class="btn-icon-square-light" type="button" data-bs-toggle="offcanvas" data-bs-target="#sidebarMenu">
+                    <i class="fa-solid fa-bars fs-5"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-title-banner text-center">
+        <div class="container">
+            <h2 class="fw-bold text-white mb-1">Data &amp; Statistik Layanan KUA</h2>
+            <h5 class="text-warning fw-semibold mb-0">Rekapitulasi Data Terintegrasi Spreadsheet</h5>
+        </div>
+    </div>
+
+    <div class="container pb-5">
+        <ul class="nav nav-pills sheet-pills justify-content-center gap-2 mb-4" id="sheetTabs">
+            <li class="nav-item"><button class="nav-link active" data-sheet="Nikah" onclick="pilihSheet('Nikah', this)"><i class="fa-solid fa-ring me-1"></i> Nikah</button></li>
+            <li class="nav-item"><button class="nav-link" data-sheet="LPQ" onclick="pilihSheet('LPQ', this)"><i class="fa-solid fa-book-open me-1"></i> LPQ</button></li>
+            <li class="nav-item"><button class="nav-link" data-sheet="Masjid" onclick="pilihSheet('Masjid', this)"><i class="fa-solid fa-mosque me-1"></i> Masjid</button></li>
+            <li class="nav-item"><button class="nav-link" data-sheet="Pesantren" onclick="pilihSheet('Pesantren', this)"><i class="fa-solid fa-school me-1"></i> Pesantren</button></li>
+            <li class="nav-item"><button class="nav-link" data-sheet="Madin" onclick="pilihSheet('Madin', this)"><i class="fa-solid fa-graduation-cap me-1"></i> Madin</button></li>
+            <li class="nav-item"><button class="nav-link" data-sheet="Majelis Taklim" onclick="pilihSheet('Majelis Taklim', this)"><i class="fa-solid fa-users me-1"></i> Majelis Taklim</button></li>
+        </ul>
+
+        <div id="contentArea">
+            <div class="data-card text-center py-5 text-muted">
+                <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat data dari Google Sheets...
+            </div>
+        </div>
+    </div>
+
+    <div class="offcanvas offcanvas-end" tabindex="-1" id="sidebarMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold"><i class="fa-solid fa-compass me-2"></i>Pilihan Menu Portal</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body d-flex flex-column justify-content-between">
+            <nav class="nav flex-column">
+                <a class="nav-link" href="index.html"><i class="fa-solid fa-house me-2"></i> Beranda / Home</a>
+                <a class="nav-link" href="layanan-online.html"><i class="fa-solid fa-laptop-code me-2"></i> Layanan Online KUA</a>
+                <a class="nav-link" href="prosedur.html"><i class="fa-solid fa-book-quran me-2"></i> Prosedur Keagamaan</a>
+                <a class="nav-link" href="struktur.html"><i class="fa-solid fa-sitemap me-2"></i> Struktur Organisasi</a>
+                <a class="nav-link" href="dokumentasi.html"><i class="fa-solid fa-images me-2"></i> Dokumentasi</a>
+                <a class="nav-link" href="kua-update.html"><i class="fa-solid fa-newspaper me-2"></i> KUA Update</a>
+                <a class="nav-link active" href="data-kua.html"><i class="fa-solid fa-chart-pie me-2"></i> Data KUA</a>
+            </nav>
+
+            <div class="pt-3 border-top">
+                <div class="p-3 bg-light rounded-4 border d-flex justify-content-between align-items-center mb-3 dark-mode-box">
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="p-2 bg-warning bg-opacity-25 text-warning rounded-3 fs-6"><i class="fa-solid fa-moon text-dark"></i></span>
+                        <span class="fw-bold small">Mode Gelap</span>
+                    </div>
+                    <div class="form-check form-switch m-0">
+                        <input class="form-check-input fs-5" type="checkbox" role="switch" id="darkModeSwitch" onchange="toggleDarkMode(this)">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="bg-kemenag text-white py-4 mt-5">
+        <div class="container text-center">
+            <p class="small text-white-50 mb-0">&copy; 2026 KUA Kecamatan Purbalingga. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const DATA_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwqe5_y2toufiGaol3yN6TbH7afvyrK3nGkO-x9Y2t5LxYubnJvOGfO-0XDW5SLj0zi/exec";
+
+        let cacheSheetData = {};
+        let aktifSheet = "Nikah";
+        let tahunTerpilihNikah = null;
+        let chartNikahInstance = null;
+
+        let filterState = {
+            search: "",
+            wilayah: "",
+            subFilter1: "",
+            subFilter2: ""
+        };
+
+        const BULAN_LIST = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+
+        function escapeHtml(val) {
+            return String(val ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function toNumber(val) {
+            if (val === "" || val === null || val === undefined) return 0;
+            const num = Number(String(val).replace(/,/g, "").trim());
+            return Number.isNaN(num) ? 0 : num;
+        }
+
+        function titleCase(str) {
+            return String(str || "")
+                .toLowerCase()
+                .replace(/\s+/g, " ")
+                .trim()
+                .replace(/\b\w/g, (c) => c.toUpperCase());
+        }
+
+        function getField(row, candidates) {
+            const keys = Object.keys(row || {});
+            for (const cand of candidates) {
+                const target = cand.toLowerCase();
+                const exact = keys.find((k) => k.toLowerCase() === target);
+                if (exact !== undefined) return row[exact];
+            }
+            for (const cand of candidates) {
+                const target = cand.toLowerCase();
+                const partial = keys.find((k) => k.toLowerCase().startsWith(target) || k.toLowerCase().includes(target));
+                if (partial !== undefined) return row[partial];
+            }
+            return "";
+        }
+
+        function mapRowBySheet(sheetName, row) {
+            if (sheetName === "LPQ") {
+                return {
+                    "Nama LPQ": getField(row, ["Nama LPQ", "Nama"]),
+                    "Nomor Statistik": getField(row, ["Nomor Statistik", "NSPQ", "Statistik"]),
+                    "Nama Ketua": getField(row, ["Nama Ketua", "Ketua"]),
+                    "Pendidikan": getField(row, ["Pendidikan Terakhir", "Pendidikan Ter", "Pendidikan"]),
+                    "Jalan / Gang": getField(row, ["Jalan/gang", "Jalan", "Alamat"]),
+                    "RT": getField(row, ["RT"]),
+                    "RW": getField(row, ["RW"]),
+                    "Kelurahan / Desa": titleCase(getField(row, ["Desa/Kelurahan", "Kelurahan/Desa", "Kelurahan", "Desa"]))
+                };
+            }
+
+            if (sheetName === "Masjid") {
+                return {
+                    "No": getField(row, ["NO", "No"]),
+                    "Nama Masjid / Musala": getField(row, ["NAMA MASJID", "Nama Masjid", "Nama"]),
+                    "Alamat": getField(row, ["ALAMAT", "Alamat"]),
+                    "Status Tanah": titleCase(getField(row, ["STATUS TANAH", "Status Tanah"])),
+                    "ID Masjid": getField(row, ["ID MASJID", "ID Masjid"]),
+                    "Nama Pengurus": getField(row, ["NAMA PENGURUS", "Nama Pengurus", "Pengurus"]),
+                    "Telp / HP": getField(row, ["TELP./HP", "Telp/HP", "No HP", "Telepon"]),
+                    "Tipologi": getField(row, ["Tipologi", "TIPOLOGI"]),
+                    "Kategori": titleCase(getField(row, ["Kategori", "KATEGORI"])),
+                    "Kelurahan / Desa": titleCase(getField(row, ["Kelurahan/Desa", "Desa/Kelurahan", "Kelurahan"]))
+                };
+            }
+
+            if (sheetName === "Pesantren") {
+                return {
+                    "No": getField(row, ["NO", "No"]),
+                    "Nama Pondok Pesantren": getField(row, ["NAMA PP", "Nama Pesantren", "Nama"]),
+                    "Alamat": getField(row, ["ALAMAT", "Alamat"])
+                };
+            }
+
+            if (sheetName === "Madin") {
+                return {
+                    "Nama Madin": getField(row, ["Nama", "Nama Madin"]),
+                    "Jenjang": titleCase(getField(row, ["Jenjang", "JENJANG"])),
+                    "Alamat": getField(row, ["Alamat", "ALAMAT"]),
+                    "Kepala": getField(row, ["Kepala", "Kepala Madin"]),
+                    "NSDT": getField(row, ["NSDT", "nsdt"])
+                };
+            }
+
+            if (sheetName === "Majelis Taklim") {
+                return {
+                    "No": getField(row, ["NO", "No"]),
+                    "Nama Majelis Taklim": getField(row, ["NAMA MAJELIS TAKLIM", "Nama Majelis", "Nama"]),
+                    "Alamat": getField(row, ["Alamat", "ALAMAT"]),
+                    "Ketua": getField(row, ["KETUA", "Ketua"]),
+                    "Kyai / Ustadz": getField(row, ["KYAI/USTADZ", "Kyai/Ustadz", "Ustadz"]),
+                    "Kegiatan": titleCase(getField(row, ["KEGIATAN", "Kegiatan"])),
+                    "Kelurahan / Desa": titleCase(getField(row, ["Kelurahan/Desa", "Desa/Kelurahan", "Kelurahan"]))
+                };
+            }
+
+            return row;
+        }
+
+        async function muatDataSheet() {
+            const area = document.getElementById("contentArea");
+            try {
+                const sep = DATA_SHEET_API_URL.includes("?") ? "&" : "?";
+                const res = await fetch(`${DATA_SHEET_API_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
+                cacheSheetData = await res.json();
+                renderSheetAktif();
+            } catch (err) {
+                console.error(err);
+                area.innerHTML = `
+                    <div class="data-card text-center text-danger py-4">
+                        <i class="fa-solid fa-triangle-exclamation fs-3 mb-2"></i>
+                        <p class="mb-0 fw-semibold">Gagal memuat data dari Google Sheets. Pastikan URL Web App sudah diatur dan dapat diakses publik.</p>
+                    </div>`;
+            }
+        }
+
+        function pilihSheet(namaSheet, btnEl) {
+            aktifSheet = namaSheet;
+            filterState = { search: "", wilayah: "", subFilter1: "", subFilter2: "" };
+            document.querySelectorAll("#sheetTabs .nav-link").forEach((b) => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            renderSheetAktif();
+        }
+
+        function renderSheetAktif() {
+            const rawRows = cacheSheetData[aktifSheet] || [];
+            if (aktifSheet === "Nikah") {
+                renderTabNikah(rawRows);
+            } else {
+                const mappedRows = rawRows.map((r) => mapRowBySheet(aktifSheet, r));
+                renderTabTerfilter(aktifSheet, mappedRows);
+            }
+        }
+
+        function renderTabNikah(rows) {
+            const area = document.getElementById("contentArea");
+            if (!rows.length) {
+                area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Nikah.</div>`;
+                return;
+            }
+
+            const years = rows.map((r) => String(getField(r, ["Tahun"]) ?? "")).filter(Boolean);
+            if (!tahunTerpilihNikah || !years.includes(tahunTerpilihNikah)) {
+                tahunTerpilihNikah = years[years.length - 1];
+            }
+
+            const rowTahun = rows.find((r) => String(getField(r, ["Tahun"])) === String(tahunTerpilihNikah)) || rows[0];
+            const nikahKua = toNumber(getField(rowTahun, ["Nikah di KUA"]));
+            const nikahLuar = toNumber(getField(rowTahun, ["Nikah di luar KUA"]));
+            const jumlahRaw = getField(rowTahun, ["Jumlah"]);
+            const jumlahTahun = jumlahRaw !== "" && jumlahRaw !== undefined ? toNumber(jumlahRaw) : nikahKua + nikahLuar;
+
+            const tahunOptions = years
+                .map((y) => `<option value="${escapeHtml(y)}" ${y === tahunTerpilihNikah ? "selected" : ""}>Tahun ${escapeHtml(y)}</option>`)
+                .join("");
+
+            const bulanCards = BULAN_LIST.map((b) => {
+                const kVal = toNumber(getField(rowTahun, [`${b} K`]));
+                const lVal = toNumber(getField(rowTahun, [`${b} L`]));
+                return `
+                    <div class="col-6 col-sm-4 col-md-3 col-lg-2">
+                        <div class="p-3 rounded-3 border bg-light dark-mode-box h-100">
+                            <div class="fw-bold text-kemenag small mb-1">${b} ${escapeHtml(tahunTerpilihNikah)}</div>
+                            <div class="d-flex justify-content-between small">
+                                <span>K:</span>
+                                <strong>${kVal}</strong>
+                            </div>
+                            <div class="d-flex justify-content-between small">
+                                <span>L:</span>
+                                <strong>${lVal}</strong>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const headers = Object.keys(rows[0]);
+            const theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+            const tbodyHtml = rows.map((r) => {
+                const tds = headers.map((h) => `<td>${escapeHtml(r[h])}</td>`).join("");
+                return `<tr>${tds}</tr>`;
+            }).join("");
+
+            area.innerHTML = `
+                <div class="data-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-kemenag mb-0">Ringkasan Data Nikah</h5>
+                            <small class="text-muted">Pilih tahun untuk melihat rincian bulanan (K &amp; L)</small>
+                        </div>
+                        <select class="form-select form-select-sm w-auto fw-bold" onchange="gantiTahunNikah(this.value)">
+                            ${tahunOptions}
+                        </select>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Nikah di KUA (${escapeHtml(tahunTerpilihNikah)})</small>
+                                <div class="fs-3 fw-bold text-kemenag">${nikahKua}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Nikah di luar KUA (${escapeHtml(tahunTerpilihNikah)})</small>
+                                <div class="fs-3 fw-bold">${nikahLuar}</div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block">Total Jumlah (${escapeHtml(tahunTerpilihNikah)})</small>
+                                <div class="fs-3 fw-bold text-warning">${jumlahTahun}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <h6 class="fw-bold mb-3">Rincian Bulanan (${escapeHtml(tahunTerpilihNikah)})</h6>
+                    <div class="row g-2 mb-4">${bulanCards}</div>
+
+                    <div class="pt-3 border-top">
+                        <h6 class="fw-bold mb-3">Grafik Perbandingan Tahunan (Nikah di KUA vs di Luar KUA)</h6>
+                        <div style="max-height: 340px;">
+                            <canvas id="chartNikah"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h6 class="fw-bold text-kemenag mb-3">Tabel Lengkap Sheet Nikah</h6>
+                    <div class="table-responsive table-responsive-sticky">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead><tr>${theadHtml}</tr></thead>
+                            <tbody>${tbodyHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            renderChartNikah(rows);
+        }
+
+        function gantiTahunNikah(tahun) {
+            tahunTerpilihNikah = tahun;
+            renderTabNikah(cacheSheetData["Nikah"] || []);
+        }
+
+        function renderChartNikah(rows) {
+            const ctx = document.getElementById("chartNikah");
+            if (!ctx) return;
+
+            if (chartNikahInstance) {
+                chartNikahInstance.destroy();
+            }
+
+            const labels = rows.map((r) => String(getField(r, ["Tahun"]) ?? ""));
+            const dataKua = rows.map((r) => toNumber(getField(r, ["Nikah di KUA"])));
+            const dataLuar = rows.map((r) => toNumber(getField(r, ["Nikah di luar KUA"])));
+
+            chartNikahInstance = new Chart(ctx, {
+                type: "bar",
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: "Nikah di KUA",
+                            data: dataKua,
+                            backgroundColor: "#006633",
+                            borderRadius: 6
+                        },
+                        {
+                            label: "Nikah di luar KUA",
+                            data: dataLuar,
+                            backgroundColor: "#f0ad4e",
+                            borderRadius: 6
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { position: "top" } },
+                    scales: { y: { beginAtZero: true } }
+                }
+            });
+        }
+
+        function buildUniqueOptions(rows, fieldName) {
+            const set = new Set();
+            rows.forEach((r) => {
+                const v = String(r[fieldName] ?? "").trim();
+                if (v) set.add(v);
+            });
+            return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
+        }
+
+        function renderTabTerfilter(namaSheet, rows) {
+            const area = document.getElementById("contentArea");
+            if (!rows.length) {
+                area.innerHTML = `
+                    <div class="data-card text-center py-5">
+                        <h5 class="fw-bold text-kemenag mb-1">Data ${escapeHtml(namaSheet)}</h5>
+                        <p class="text-muted mb-0">Belum ada data pada sheet <strong>${escapeHtml(namaSheet)}</strong>.</p>
+                    </div>`;
+                return;
+            }
+
+            const wilayahList = buildUniqueOptions(rows, "Kelurahan / Desa");
+            const wilayahSelectHtml = wilayahList.length
+                ? `
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold mb-1">Kelurahan / Desa</label>
+                        <select class="form-select form-select-sm" id="filterWilayah" onchange="onFilterChange()">
+                            <option value="">Semua Kelurahan/Desa</option>
+                            ${wilayahList.map((w) => `<option value="${escapeHtml(w)}" ${filterState.wilayah === w ? "selected" : ""}>${escapeHtml(w)}</option>`).join("")}
+                        </select>
+                    </div>`
+                : "";
+
+            let extraFiltersHtml = "";
+            if (namaSheet === "LPQ") {
+                const pendList = buildUniqueOptions(rows, "Pendidikan");
+                extraFiltersHtml = `
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold mb-1">Pendidikan</label>
+                        <select class="form-select form-select-sm" id="filterSub1" onchange="onFilterChange()">
+                            <option value="">Semua Pendidikan</option>
+                            ${pendList.map((x) => `<option value="${escapeHtml(x)}" ${filterState.subFilter1 === x ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}
+                        </select>
+                    </div>`;
+            } else if (namaSheet === "Masjid") {
+                const katList = buildUniqueOptions(rows, "Kategori");
+                const tanahList = buildUniqueOptions(rows, "Status Tanah");
+                extraFiltersHtml = `
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold mb-1">Kategori</label>
+                        <select class="form-select form-select-sm" id="filterSub1" onchange="onFilterChange()">
+                            <option value="">Semua</option>
+                            ${katList.map((x) => `<option value="${escapeHtml(x)}" ${filterState.subFilter1 === x ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold mb-1">Status Tanah</label>
+                        <select class="form-select form-select-sm" id="filterSub2" onchange="onFilterChange()">
+                            <option value="">Semua</option>
+                            ${tanahList.map((x) => `<option value="${escapeHtml(x)}" ${filterState.subFilter2 === x ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}
+                        </select>
+                    </div>`;
+            } else if (namaSheet === "Madin") {
+                const jenjangList = buildUniqueOptions(rows, "Jenjang");
+                extraFiltersHtml = `
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold mb-1">Jenjang</label>
+                        <select class="form-select form-select-sm" id="filterSub1" onchange="onFilterChange()">
+                            <option value="">Semua Jenjang</option>
+                            ${jenjangList.map((x) => `<option value="${escapeHtml(x)}" ${filterState.subFilter1 === x ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}
+                        </select>
+                    </div>`;
+            } else if (namaSheet === "Majelis Taklim") {
+                const kegList = buildUniqueOptions(rows, "Kegiatan");
+                extraFiltersHtml = `
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold mb-1">Kegiatan</label>
+                        <select class="form-select form-select-sm" id="filterSub1" onchange="onFilterChange()">
+                            <option value="">Semua Kegiatan</option>
+                            ${kegList.map((x) => `<option value="${escapeHtml(x)}" ${filterState.subFilter1 === x ? "selected" : ""}>${escapeHtml(x)}</option>`).join("")}
+                        </select>
+                    </div>`;
+            }
+
+            const q = filterState.search.toLowerCase().trim();
+            const filtered = rows.filter((r) => {
+                if (filterState.wilayah && String(r["Kelurahan / Desa"] || "") !== filterState.wilayah) return false;
+                if (namaSheet === "LPQ") {
+                    if (filterState.subFilter1 && String(r["Pendidikan"] || "") !== filterState.subFilter1) return false;
+                } else if (namaSheet === "Masjid") {
+                    if (filterState.subFilter1 && String(r["Kategori"] || "") !== filterState.subFilter1) return false;
+                    if (filterState.subFilter2 && String(r["Status Tanah"] || "") !== filterState.subFilter2) return false;
+                } else if (namaSheet === "Madin") {
+                    if (filterState.subFilter1 && String(r["Jenjang"] || "") !== filterState.subFilter1) return false;
+                } else if (namaSheet === "Majelis Taklim") {
+                    if (filterState.subFilter1 && String(r["Kegiatan"] || "") !== filterState.subFilter1) return false;
+                }
+
+                if (q) {
+                    const haystack = Object.values(r).join(" ").toLowerCase();
+                    if (!haystack.includes(q)) return false;
+                }
+                return true;
+            });
+
+            const headers = Object.keys(rows[0]);
+            const theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+            const tbodyHtml = filtered.length
+                ? filtered.map((r) => {
+                    const tds = headers.map((h) => {
+                        const val = r[h];
+                        if (h === "Kategori" || h === "Jenjang" || h === "Status Tanah") {
+                            return `<td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
+                        }
+                        if (h === "Kelurahan / Desa") {
+                            return `<td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
+                        }
+                        return `<td>${escapeHtml(val)}</td>`;
+                    }).join("");
+                    return `<tr>${tds}</tr>`;
+                }).join("")
+                : `<tr><td colspan="${headers.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
+
+            area.innerHTML = `
+                <div class="data-card">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-kemenag mb-0">Data ${escapeHtml(namaSheet)}</h5>
+                            <small class="text-muted">Menampilkan <strong>${filtered.length}</strong> dari <strong>${rows.length}</strong> data</small>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Reset Filter
+                        </button>
+                    </div>
+
+                    <div class="filter-panel">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md">
+                                <label class="form-label small fw-bold mb-1">Pencarian</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" class="form-control" id="filterSearch" value="${escapeHtml(filterState.search)}" placeholder="Cari nama, pengurus, alamat, atau nomor..." oninput="onFilterChange()">
+                                </div>
+                            </div>
+                            ${wilayahSelectHtml}
+                            ${extraFiltersHtml}
+                        </div>
+                    </div>
+
+                    <div class="table-responsive table-responsive-sticky">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead><tr>${theadHtml}</tr></thead>
+                            <tbody>${tbodyHtml}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }
+
+        function onFilterChange() {
+            const searchEl = document.getElementById("filterSearch");
+            const wilayahEl = document.getElementById("filterWilayah");
+            const sub1El = document.getElementById("filterSub1");
+            const sub2El = document.getElementById("filterSub2");
+
+            const prevSearch = searchEl ? searchEl.value : filterState.search;
+            const cursorPos = searchEl ? searchEl.selectionStart : null;
+
+            filterState.search = prevSearch;
+            filterState.wilayah = wilayahEl ? wilayahEl.value : "";
+            filterState.subFilter1 = sub1El ? sub1El.value : "";
+            filterState.subFilter2 = sub2El ? sub2El.value : "";
+
+            renderSheetAktif();
+
+            const nextSearchEl = document.getElementById("filterSearch");
+            if (nextSearchEl && document.activeElement !== nextSearchEl && prevSearch.length > 0 && cursorPos !== null) {
+                nextSearchEl.focus();
+                nextSearchEl.setSelectionRange(cursorPos, cursorPos);
+            }
+        }
+
+        function resetFilter() {
+            filterState = { search: "", wilayah: "", subFilter1: "", subFilter2: "" };
+            renderSheetAktif();
+        }
+
+        function toggleDarkMode(switchEl) {
+            if (switchEl.checked) {
+                document.body.classList.add("dark-mode");
+                localStorage.setItem("theme", "dark");
+            } else {
+                document.body.classList.remove("dark-mode");
+                localStorage.setItem("theme", "light");
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function() {
+            if (localStorage.getItem("theme") === "dark") {
+                document.body.classList.add("dark-mode");
+                const sw = document.getElementById("darkModeSwitch");
+                if (sw) sw.checked = true;
+            }
+            muatDataSheet();
+        });
+    </script>
+</body>
+</html>
