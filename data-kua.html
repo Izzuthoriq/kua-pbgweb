@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Data KUA - KUA Kecamatan Purbalingga</title>
+    <title>Data Keagamaan KUA Purbalingga</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -194,19 +194,38 @@
 
     <div class="page-title-banner text-center">
         <div class="container">
-            <h2 class="fw-bold text-white mb-1">Data &amp; Statistik Layanan KUA</h2>
-            <h5 class="text-warning fw-semibold mb-0">Pilih Jenis Data yang Ingin Ditampilkan</h5>
+            <h2 class="fw-bold text-white mb-0">Data Keagamaan KUA Purbalingga</h2>
         </div>
     </div>
 
     <div class="container pb-5">
         <div id="menuSelectorSection">
+            <div class="text-center mb-4">
+                <h5 class="text-kemenag fw-bold mb-0">Pilih Jenis Data yang Ingin Ditampilkan</h5>
+            </div>
+
             <div class="row g-4 justify-content-center">
                 <div class="col-12 col-sm-6 col-lg-4">
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Nikah')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-ring"></i></span>
                         <h5 class="fw-bold mb-1">Data Nikah</h5>
                         <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun &amp; rincian bulanan (Kantor vs Luar)</p>
+                    </button>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Tempat Ibadah')">
+                        <span class="menu-tile-icon"><i class="fa-solid fa-place-of-worship"></i></span>
+                        <h5 class="fw-bold mb-1">Tempat Ibadah</h5>
+                        <p class="text-muted small mb-0">Rekap jumlah masjid, musala, gereja, klenteng, pura, &amp; vihara</p>
+                    </button>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pemeluk Agama')">
+                        <span class="menu-tile-icon"><i class="fa-solid fa-people-group"></i></span>
+                        <h5 class="fw-bold mb-1">Pemeluk Agama</h5>
+                        <p class="text-muted small mb-0">Statistik jumlah pemeluk agama di wilayah KUA Purbalingga</p>
                     </button>
                 </div>
 
@@ -352,8 +371,7 @@
         let cacheSheetData = null;
         let aktifSheet = null;
         let tahunFilterNikah = "SEMUA";
-        let nikahCharts = [];
-        let masjidCharts = [];
+        let activeCharts = [];
         let daftarDetailTerakhir = [];
 
         let filterState = {
@@ -379,10 +397,20 @@
             return s;
         }
 
-        function toNumber(val) {
+        function parseFormattedNumber(val) {
             if (val === "" || val === null || val === undefined) return 0;
-            const num = Number(String(val).replace(/,/g, "").trim());
+            if (typeof val === "number") return Number.isNaN(val) ? 0 : val;
+            const raw = String(val).trim();
+            if (!raw) return 0;
+
+            // Tangani format ribuan titik (misal 58.065) atau koma (misal 58,065)
+            const cleaned = raw.replace(/\.(?=\d{3}(\D|$))/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(/,/g, "");
+            const num = Number(cleaned);
             return Number.isNaN(num) ? 0 : num;
+        }
+
+        function formatRibuan(num) {
+            return Number(num || 0).toLocaleString("id-ID");
         }
 
         function titleCase(str) {
@@ -543,49 +571,312 @@
             }
         }
 
-        function bersihkanChartsNikah() {
-            nikahCharts.forEach((ch) => {
+        function bersihkanCharts() {
+            activeCharts.forEach((ch) => {
                 try { ch.destroy(); } catch (e) {}
             });
-            nikahCharts = [];
-        }
-
-        function bersihkanChartsMasjid() {
-            masjidCharts.forEach((ch) => {
-                try { ch.destroy(); } catch (e) {}
-            });
-            masjidCharts = [];
+            activeCharts = [];
         }
 
         function kembaliKeMenuData() {
             aktifSheet = null;
-            bersihkanChartsNikah();
-            bersihkanChartsMasjid();
+            bersihkanCharts();
             document.getElementById("detailDataSection").style.display = "none";
             document.getElementById("menuSelectorSection").style.display = "block";
         }
 
         function renderSheetAktif() {
+            bersihkanCharts();
             if (!aktifSheet || !cacheSheetData) return;
             const rawRows = cacheSheetData[aktifSheet] || [];
+
             if (aktifSheet === "Nikah") {
                 renderTabNikah(rawRows);
+            } else if (aktifSheet === "Tempat Ibadah") {
+                renderTabTempatIbadah(rawRows);
+            } else if (aktifSheet === "Pemeluk Agama") {
+                renderTabPemelukAgama(rawRows);
             } else {
                 const mappedRows = rawRows.map((r) => mapRowBySheet(aktifSheet, r));
                 renderTabTerfilter(aktifSheet, mappedRows);
             }
         }
 
+        function renderTabTempatIbadah(rows) {
+            const area = document.getElementById("contentArea");
+            if (!rows.length) {
+                area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Tempat Ibadah.</div>`;
+                return;
+            }
+
+            const categories = ["Masjid", "Musala", "Gereja Protestan", "Gereja Katolik", "Klenteng", "Pura", "Vihara"];
+            const counts = {};
+            categories.forEach((c) => {
+                counts[c] = rows.reduce((acc, r) => acc + parseFormattedNumber(getField(r, [c])), 0);
+            });
+
+            const totalSheet = rows.reduce((acc, r) => {
+                const explicitTotal = getField(r, ["Total"]);
+                if (explicitTotal !== "" && explicitTotal !== undefined) {
+                    return acc + parseFormattedNumber(explicitTotal);
+                }
+                return acc + categories.reduce((s, c) => s + parseFormattedNumber(getField(r, [c])), 0);
+            }, 0);
+
+            const sumCategories = categories.reduce((s, c) => s + counts[c], 0);
+            const totalAkhir = totalSheet > 0 ? totalSheet : sumCategories;
+
+            const cardsHtml = categories.map((c) => {
+                const val = counts[c];
+                const pct = totalAkhir > 0 ? ((val / totalAkhir) * 100).toFixed(1) : "0.0";
+                return `
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-1">${escapeHtml(c)}</small>
+                            <div class="fs-3 fw-bold text-kemenag">${formatRibuan(val)}</div>
+                            <small class="text-muted">${pct}% dari total</small>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const tableRowsHtml = categories.map((c) => {
+                const val = counts[c];
+                const pct = totalAkhir > 0 ? ((val / totalAkhir) * 100).toFixed(2) : "0.00";
+                return `
+                    <tr>
+                        <td class="fw-semibold">${escapeHtml(c)}</td>
+                        <td class="text-end fw-bold">${formatRibuan(val)}</td>
+                        <td class="text-end">${pct}%</td>
+                    </tr>
+                `;
+            }).join("");
+
+            area.innerHTML = `
+                <div class="data-card mb-4">
+                    <div class="mb-3">
+                        <h5 class="fw-bold text-kemenag mb-0">Rekapitulasi Tempat Ibadah</h5>
+                        <small class="text-muted">Data jumlah tempat ibadah di wilayah KUA Kecamatan Purbalingga</small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-xl-3">
+                            <div class="stat-box border-success bg-success bg-opacity-10">
+                                <small class="text-success fw-bold d-block mb-1">Total Tempat Ibadah</small>
+                                <div class="fs-3 fw-bold text-kemenag">${formatRibuan(totalAkhir)}</div>
+                                <small class="text-muted">Seluruh jenis tempat ibadah</small>
+                            </div>
+                        </div>
+                        ${cardsHtml}
+                    </div>
+
+                    <div class="row g-4 align-items-start pt-2 border-top">
+                        <div class="col-lg-7">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box">
+                                <h6 class="fw-bold text-center mb-2">Grafik Jumlah Tempat Ibadah</h6>
+                                <div style="height: 300px;">
+                                    <canvas id="chartTempatIbadah"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="table-responsive table-responsive-sticky">
+                                <table class="table table-bordered table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Jenis Tempat Ibadah</th>
+                                            <th class="text-end">Jumlah</th>
+                                            <th class="text-end">Persentase</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${tableRowsHtml}
+                                        <tr class="table-success fw-bold">
+                                            <td>Total</td>
+                                            <td class="text-end">${formatRibuan(totalAkhir)}</td>
+                                            <td class="text-end">100.00%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const ctx = document.getElementById("chartTempatIbadah");
+            if (ctx && window.Chart) {
+                const chart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: categories,
+                        datasets: [{
+                            label: "Jumlah",
+                            data: categories.map((c) => counts[c]),
+                            backgroundColor: "#006633",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 20 } },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: "end",
+                                align: "top",
+                                offset: 2,
+                                font: { weight: "bold", size: 11 },
+                                formatter: (v) => formatRibuan(v)
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+                activeCharts.push(chart);
+            }
+        }
+
+        function renderTabPemelukAgama(rows) {
+            const area = document.getElementById("contentArea");
+            if (!rows.length) {
+                area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Pemeluk Agama.</div>`;
+                return;
+            }
+
+            const religions = ["Islam", "Protestan", "Katolik", "Hindu", "Budha", "Konghucu", "Lainnya"];
+            const counts = {};
+            religions.forEach((rel) => {
+                counts[rel] = rows.reduce((acc, r) => acc + parseFormattedNumber(getField(r, [rel])), 0);
+            });
+
+            const totalPemeluk = religions.reduce((sum, rel) => sum + counts[rel], 0);
+
+            const cardsHtml = religions.map((rel) => {
+                const val = counts[rel];
+                const pct = totalPemeluk > 0 ? ((val / totalPemeluk) * 100).toFixed(2) : "0.00";
+                return `
+                    <div class="col-6 col-md-4 col-xl-3">
+                        <div class="stat-box">
+                            <small class="text-muted d-block mb-1">${escapeHtml(rel)}</small>
+                            <div class="fs-4 fw-bold text-kemenag">${formatRibuan(val)}</div>
+                            <small class="text-muted">${pct}% dari total</small>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const tableRowsHtml = religions.map((rel) => {
+                const val = counts[rel];
+                const pct = totalPemeluk > 0 ? ((val / totalPemeluk) * 100).toFixed(2) : "0.00";
+                return `
+                    <tr>
+                        <td class="fw-semibold">${escapeHtml(rel)}</td>
+                        <td class="text-end fw-bold">${formatRibuan(val)}</td>
+                        <td class="text-end">${pct}%</td>
+                    </tr>
+                `;
+            }).join("");
+
+            area.innerHTML = `
+                <div class="data-card mb-4">
+                    <div class="mb-3">
+                        <h5 class="fw-bold text-kemenag mb-0">Data Pemeluk Agama</h5>
+                        <small class="text-muted">Rekapitulasi jumlah penduduk berdasarkan agama di wilayah KUA Kecamatan Purbalingga</small>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-4 col-xl-3">
+                            <div class="stat-box border-success bg-success bg-opacity-10">
+                                <small class="text-success fw-bold d-block mb-1">Total Pemeluk Agama</small>
+                                <div class="fs-4 fw-bold text-kemenag">${formatRibuan(totalPemeluk)}</div>
+                                <small class="text-muted">Akumulasi seluruh agama</small>
+                            </div>
+                        </div>
+                        ${cardsHtml}
+                    </div>
+
+                    <div class="row g-4 align-items-start pt-2 border-top">
+                        <div class="col-lg-7">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box">
+                                <h6 class="fw-bold text-center mb-2">Grafik Sebaran Pemeluk Agama</h6>
+                                <div style="height: 300px;">
+                                    <canvas id="chartPemelukAgama"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-5">
+                            <div class="table-responsive table-responsive-sticky">
+                                <table class="table table-bordered table-hover align-middle mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>Agama</th>
+                                            <th class="text-end">Jumlah</th>
+                                            <th class="text-end">Persentase</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${tableRowsHtml}
+                                        <tr class="table-success fw-bold">
+                                            <td>Total</td>
+                                            <td class="text-end">${formatRibuan(totalPemeluk)}</td>
+                                            <td class="text-end">100.00%</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            const ctx = document.getElementById("chartPemelukAgama");
+            if (ctx && window.Chart) {
+                const chart = new Chart(ctx, {
+                    type: "bar",
+                    data: {
+                        labels: religions,
+                        datasets: [{
+                            label: "Jumlah Pemeluk",
+                            data: religions.map((rel) => counts[rel]),
+                            backgroundColor: "#006633",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 20 } },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: "end",
+                                align: "top",
+                                offset: 2,
+                                font: { weight: "bold", size: 11 },
+                                formatter: (v) => formatRibuan(v)
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+                activeCharts.push(chart);
+            }
+        }
+
         function renderTabNikah(rows) {
-            bersihkanChartsNikah();
-            bersihkanChartsMasjid();
             const area = document.getElementById("contentArea");
             if (!rows.length) {
                 area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Nikah.</div>`;
                 return;
             }
 
-            const sortedRows = [...rows].sort((a, b) => toNumber(getField(b, ["Tahun"])) - toNumber(getField(a, ["Tahun"])));
+            const sortedRows = [...rows].sort((a, b) => parseFormattedNumber(getField(b, ["Tahun"])) - parseFormattedNumber(getField(a, ["Tahun"])));
             const years = sortedRows.map((r) => String(getField(r, ["Tahun"]) ?? "")).filter(Boolean);
 
             const displayedRows = tahunFilterNikah === "SEMUA"
@@ -599,17 +890,17 @@
 
             const blocksHtml = displayedRows.map((rowTahun, idx) => {
                 const tahunLabel = String(getField(rowTahun, ["Tahun"]) ?? "-");
-                const nikahKantor = toNumber(getField(rowTahun, ["Nikah di KUA"]));
-                const nikahLuar = toNumber(getField(rowTahun, ["Nikah di luar KUA"]));
+                const nikahKantor = parseFormattedNumber(getField(rowTahun, ["Nikah di KUA"]));
+                const nikahLuar = parseFormattedNumber(getField(rowTahun, ["Nikah di luar KUA"]));
                 const jumlahRaw = getField(rowTahun, ["Jumlah"]);
-                const jumlahPeristiwa = jumlahRaw !== "" && jumlahRaw !== undefined ? toNumber(jumlahRaw) : nikahKantor + nikahLuar;
+                const jumlahPeristiwa = jumlahRaw !== "" && jumlahRaw !== undefined ? parseFormattedNumber(jumlahRaw) : nikahKantor + nikahLuar;
 
                 const pctKantor = jumlahPeristiwa > 0 ? ((nikahKantor / jumlahPeristiwa) * 100).toFixed(1) : "0.0";
                 const pctLuar = jumlahPeristiwa > 0 ? ((nikahLuar / jumlahPeristiwa) * 100).toFixed(1) : "0.0";
 
                 const bulanData = BULAN_LIST.map((b) => {
-                    const kantor = toNumber(getField(rowTahun, [`${b} K`]));
-                    const luar = toNumber(getField(rowTahun, [`${b} L`]));
+                    const kantor = parseFormattedNumber(getField(rowTahun, [`${b} K`]));
+                    const luar = parseFormattedNumber(getField(rowTahun, [`${b} L`]));
                     return { bulan: b, kantor, luar, total: kantor + luar };
                 });
 
@@ -637,21 +928,21 @@
                             <div class="col-md-4">
                                 <div class="stat-box">
                                     <small class="text-muted d-block mb-1">Jumlah Peristiwa Nikah</small>
-                                    <div class="fs-3 fw-bold text-dark dark-mode-text">${jumlahPeristiwa}</div>
+                                    <div class="fs-3 fw-bold text-dark dark-mode-text">${formatRibuan(jumlahPeristiwa)}</div>
                                     <small class="text-muted">Akumulasi tahun ${escapeHtml(tahunLabel)}</small>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="stat-box">
                                     <small class="text-muted d-block mb-1">Nikah di Kantor (KUA)</small>
-                                    <div class="fs-3 fw-bold text-kemenag">${nikahKantor}</div>
+                                    <div class="fs-3 fw-bold text-kemenag">${formatRibuan(nikahKantor)}</div>
                                     <small class="text-success fw-semibold">${pctKantor}% dari jumlah peristiwa</small>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="stat-box">
                                     <small class="text-muted d-block mb-1">Nikah di Luar KUA</small>
-                                    <div class="fs-3 fw-bold text-warning">${nikahLuar}</div>
+                                    <div class="fs-3 fw-bold text-warning">${formatRibuan(nikahLuar)}</div>
                                     <small class="text-warning fw-semibold">${pctLuar}% dari jumlah peristiwa</small>
                                 </div>
                             </div>
@@ -685,9 +976,9 @@
                                             ${rincianRowsHtml}
                                             <tr class="table-success fw-bold">
                                                 <td>Total ${escapeHtml(tahunLabel)}</td>
-                                                <td class="text-end">${nikahKantor}</td>
-                                                <td class="text-end">${nikahLuar}</td>
-                                                <td class="text-end">${jumlahPeristiwa}</td>
+                                                <td class="text-end">${formatRibuan(nikahKantor)}</td>
+                                                <td class="text-end">${formatRibuan(nikahLuar)}</td>
+                                                <td class="text-end">${formatRibuan(jumlahPeristiwa)}</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -722,8 +1013,8 @@
                 const canvasId = `chartNikahTahun_${idx}_${tahunLabel.replace(/[^a-zA-Z0-9]/g, "")}`;
                 const bulanData = BULAN_LIST.map((b) => ({
                     bulan: b,
-                    kantor: toNumber(getField(rowTahun, [`${b} K`])),
-                    luar: toNumber(getField(rowTahun, [`${b} L`]))
+                    kantor: parseFormattedNumber(getField(rowTahun, [`${b} K`])),
+                    luar: parseFormattedNumber(getField(rowTahun, [`${b} L`]))
                 }));
                 renderChartNikahPerTahun(canvasId, bulanData);
             });
@@ -731,6 +1022,7 @@
 
         function gantiTahunFilterNikah(val) {
             tahunFilterNikah = val;
+            bersihkanCharts();
             renderTabNikah((cacheSheetData && cacheSheetData["Nikah"]) || []);
         }
 
@@ -777,7 +1069,7 @@
                 }
             });
 
-            nikahCharts.push(chart);
+            activeCharts.push(chart);
         }
 
         function countByField(rows, fieldName) {
@@ -791,8 +1083,6 @@
         }
 
         function renderResumeAndChartsMasjid(filteredRows, totalRows) {
-            bersihkanChartsMasjid();
-
             const jumlahMasjid = filteredRows.filter((r) => String(r["Kategori"] || "").toLowerCase() === "masjid").length;
             const jumlahMusala = filteredRows.filter((r) => String(r["Kategori"] || "").toLowerCase() === "musala").length;
             const kelurahanUnik = new Set(
@@ -869,14 +1159,12 @@
         function mountChartsMasjid(katCounts, tanahCounts) {
             const ctxKat = document.getElementById("chartMasjidKategori");
             if (ctxKat && window.Chart) {
-                const labelsKat = Object.keys(katCounts);
-                const valsKat = Object.values(katCounts);
                 const c1 = new Chart(ctxKat, {
                     type: "doughnut",
                     data: {
-                        labels: labelsKat,
+                        labels: Object.keys(katCounts),
                         datasets: [{
-                            data: valsKat,
+                            data: Object.values(katCounts),
                             backgroundColor: ["#006633", "#f0ad4e", "#2e86de", "#8e44ad"]
                         }]
                     },
@@ -893,20 +1181,18 @@
                         }
                     }
                 });
-                masjidCharts.push(c1);
+                activeCharts.push(c1);
             }
 
             const ctxTanah = document.getElementById("chartMasjidTanah");
             if (ctxTanah && window.Chart) {
-                const labelsTanah = Object.keys(tanahCounts);
-                const valsTanah = Object.values(tanahCounts);
                 const c2 = new Chart(ctxTanah, {
                     type: "bar",
                     data: {
-                        labels: labelsTanah,
+                        labels: Object.keys(tanahCounts),
                         datasets: [{
                             label: "Jumlah",
-                            data: valsTanah,
+                            data: Object.values(tanahCounts),
                             backgroundColor: "#006633",
                             borderRadius: 6
                         }]
@@ -930,7 +1216,7 @@
                         }
                     }
                 });
-                masjidCharts.push(c2);
+                activeCharts.push(c2);
             }
         }
 
@@ -1050,7 +1336,6 @@
         }
 
         function renderTabTerfilter(namaSheet, rows) {
-            bersihkanChartsMasjid();
             const area = document.getElementById("contentArea");
             if (!rows.length) {
                 area.innerHTML = `
