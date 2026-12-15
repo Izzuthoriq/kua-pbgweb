@@ -142,12 +142,21 @@
             font-weight: 600;
         }
 
+        .masjid-detail-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 1px solid #dcebe2;
+            background-color: #eef5f0;
+        }
+
         .offcanvas-header { background-color: #006633; color: white; }
         .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; }
         .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
 
         body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
-        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .data-card, body.dark-mode .menu-tile-card, body.dark-mode .year-block-card { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .data-card, body.dark-mode .menu-tile-card, body.dark-mode .year-block-card, body.dark-mode .modal-content { background-color: #1e1e1e !important; color: #ffffff !important; border-color: #333 !important; }
         body.dark-mode .menu-tile-card { border-top-color: #2ecc71 !important; }
         body.dark-mode .menu-tile-icon { background: #1a2e22; color: #2ecc71; }
         body.dark-mode .brand-text-lg, body.dark-mode .text-kemenag { color: #2ecc71 !important; }
@@ -213,7 +222,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Masjid')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-mosque"></i></span>
                         <h5 class="fw-bold mb-1">Data Masjid &amp; Musala</h5>
-                        <p class="text-muted small mb-0">Data masjid/musala, pengurus, status tanah, &amp; kelurahan</p>
+                        <p class="text-muted small mb-0">Data masjid/musala, lokasi maps, foto, &amp; rincian pengurus</p>
                     </button>
                 </div>
 
@@ -252,6 +261,22 @@
             </div>
 
             <div id="contentArea"></div>
+        </div>
+    </div>
+
+    <!-- Modal Detail Masjid / Musala -->
+    <div class="modal fade" id="modalDetailMasjid" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-kemenag text-white">
+                    <h5 class="modal-title fw-bold" id="modalMasjidTitle">Detail Masjid / Musala</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+                </div>
+                <div class="modal-body p-4" id="modalMasjidBody"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -299,10 +324,36 @@
 
         const DATA_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwqe5_y2toufiGaol3yN6TbH7afvyrK3nGkO-x9Y2t5LxYubnJvOGfO-0XDW5SLj0zi/exec";
 
+        const DEFAULT_MASJID_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+            `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
+                <defs>
+                    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#e8f5e9"/>
+                        <stop offset="100%" stop-color="#c8e6c9"/>
+                    </linearGradient>
+                </defs>
+                <rect width="800" height="450" fill="url(#bg)"/>
+                <g fill="#006633" opacity="0.85">
+                    <path d="M400 105c-38 35-65 65-65 100h130c0-35-27-65-65-100z"/>
+                    <rect x="396" y="78" width="8" height="30" rx="3"/>
+                    <circle cx="400" cy="74" r="7"/>
+                    <rect x="315" y="205" width="170" height="115" rx="6"/>
+                    <rect x="275" y="155" width="24" height="165" rx="4"/>
+                    <path d="M287 132c-12 10-16 18-16 25h32c0-7-4-15-16-25z"/>
+                    <rect x="501" y="155" width="24" height="165" rx="4"/>
+                    <path d="M513 132c-12 10-16 18-16 25h32c0-7-4-15-16-25z"/>
+                    <path d="M378 320v-48a22 22 0 0 1 44 0v48z" fill="#e8f5e9"/>
+                </g>
+                <text x="400" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#004d26">Foto Masjid / Musala Belum Tersedia</text>
+                <text x="400" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#2e7d32">KUA Kecamatan Purbalingga</text>
+            </svg>`
+        );
+
         let cacheSheetData = null;
         let aktifSheet = null;
         let tahunFilterNikah = "SEMUA";
         let nikahCharts = [];
+        let daftarMasjidTerakhir = [];
 
         let filterState = {
             search: "",
@@ -321,6 +372,12 @@
                 .replace(/"/g, "&quot;");
         }
 
+        function nilaiAtauStrip(val) {
+            const s = String(val ?? "").trim();
+            if (!s || s === "-" || s === "—" || s === "II" || s === "||" || s === '"') return "-";
+            return s;
+        }
+
         function toNumber(val) {
             if (val === "" || val === null || val === undefined) return 0;
             const num = Number(String(val).replace(/,/g, "").trim());
@@ -333,6 +390,28 @@
                 .replace(/\s+/g, " ")
                 .trim()
                 .replace(/\b\w/g, (c) => c.toUpperCase());
+        }
+
+        function formatFotoUrl(rawUrl) {
+            const url = String(rawUrl ?? "").trim();
+            if (!url || !/^https?:\/\//i.test(url)) return DEFAULT_MASJID_IMAGE;
+
+            const matchFileId = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
+            if (matchFileId && matchFileId[1]) {
+                return `https://drive.google.com/thumbnail?id=${matchFileId[1]}&sz=w1000`;
+            }
+
+            const matchOpenId = url.match(/drive\.google\.com\/open\?id=([a-zA-Z0-9_-]+)/i);
+            if (matchOpenId && matchOpenId[1]) {
+                return `https://drive.google.com/thumbnail?id=${matchOpenId[1]}&sz=w1000`;
+            }
+
+            return url;
+        }
+
+        function isValidUrl(rawUrl) {
+            const s = String(rawUrl ?? "").trim();
+            return /^https?:\/\//i.test(s);
         }
 
         function getField(row, candidates) {
@@ -375,7 +454,9 @@
                     "Telp / HP": getField(row, ["TELP./HP", "Telp/HP", "No HP", "Telepon"]),
                     "Tipologi": getField(row, ["Tipologi", "TIPOLOGI"]),
                     "Kategori": titleCase(getField(row, ["Kategori", "KATEGORI"])),
-                    "Kelurahan / Desa": titleCase(getField(row, ["Kelurahan/Desa", "Desa/Kelurahan", "Kelurahan"]))
+                    "Kelurahan / Desa": titleCase(getField(row, ["Kelurahan/Desa", "Desa/Kelurahan", "Kelurahan"])),
+                    "Foto": getField(row, ["Foto", "FOTO", "Gambar"]),
+                    "Maps": getField(row, ["Maps", "MAPS", "Lokasi", "Link Maps"])
                 };
             }
 
@@ -687,6 +768,87 @@
             return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
         }
 
+        function bukaDetailMasjid(idx) {
+            const item = daftarMasjidTerakhir[idx];
+            if (!item) return;
+
+            const nama = nilaiAtauStrip(item["Nama Masjid / Musala"]);
+            const kategori = nilaiAtauStrip(item["Kategori"]);
+            const tipologi = nilaiAtauStrip(item["Tipologi"]);
+            const alamat = nilaiAtauStrip(item["Alamat"]);
+            const kelurahan = nilaiAtauStrip(item["Kelurahan / Desa"]);
+            const idMasjid = nilaiAtauStrip(item["ID Masjid"]);
+            const statusTanah = nilaiAtauStrip(item["Status Tanah"]);
+            const pengurus = nilaiAtauStrip(item["Nama Pengurus"]);
+            const telp = nilaiAtauStrip(item["Telp / HP"]);
+            const fotoUrl = formatFotoUrl(item["Foto"]);
+            const rawMaps = String(item["Maps"] ?? "").trim();
+
+            document.getElementById("modalMasjidTitle").textContent = nama;
+
+            const mapsHtml = isValidUrl(rawMaps)
+                ? `<a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3">
+                        <i class="fa-solid fa-map-location-dot me-1"></i> Buka di Google Maps
+                   </a>`
+                : `<span class="text-muted">-</span>`;
+
+            document.getElementById("modalMasjidBody").innerHTML = `
+                <div class="mb-4 text-center">
+                    <img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(nama)}" class="masjid-detail-img" onerror="this.onerror=null;this.src='${DEFAULT_MASJID_IMAGE}';">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle mb-0">
+                        <tbody>
+                            <tr>
+                                <th class="bg-light dark-mode-box" style="width: 35%;">Nama Masjid / Musala</th>
+                                <td class="fw-bold">${escapeHtml(nama)}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Kategori / Tipologi</th>
+                                <td>
+                                    <span class="badge badge-soft-green px-2 py-1 rounded-pill me-1">${escapeHtml(kategori)}</span>
+                                    <span class="text-muted small">${escapeHtml(tipologi)}</span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">ID Masjid</th>
+                                <td>${escapeHtml(idMasjid)}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Status Tanah</th>
+                                <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(statusTanah)}</span></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Nama Pengurus</th>
+                                <td>${escapeHtml(pengurus)}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Telp / HP</th>
+                                <td>${escapeHtml(telp)}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Alamat</th>
+                                <td>${escapeHtml(alamat)}</td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Kelurahan / Desa</th>
+                                <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(kelurahan)}</span></td>
+                            </tr>
+                            <tr>
+                                <th class="bg-light dark-mode-box">Lokasi Maps</th>
+                                <td>${mapsHtml}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const modalEl = document.getElementById("modalDetailMasjid");
+            const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
+            modalInstance.show();
+        }
+
         function renderTabTerfilter(namaSheet, rows) {
             const area = document.getElementById("contentArea");
             if (!rows.length) {
@@ -782,23 +944,59 @@
                 return true;
             });
 
-            const headers = Object.keys(rows[0]);
-            const theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-            const tbodyHtml = filtered.length
-                ? filtered.map((r) => {
-                    const tds = headers.map((h) => {
-                        const val = r[h];
-                        if (h === "Kategori" || h === "Jenjang" || h === "Status Tanah") {
-                            return `<td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
-                        }
-                        if (h === "Kelurahan / Desa") {
-                            return `<td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
-                        }
-                        return `<td>${escapeHtml(val)}</td>`;
-                    }).join("");
-                    return `<tr>${tds}</tr>`;
-                }).join("")
-                : `<tr><td colspan="${headers.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
+            let theadHtml = "";
+            let tbodyHtml = "";
+
+            if (namaSheet === "Masjid") {
+                daftarMasjidTerakhir = filtered;
+                const masjidCols = ["No", "Nama Masjid / Musala", "Kategori", "Tipologi", "Alamat", "Kelurahan / Desa", "Maps", "Aksi"];
+                theadHtml = masjidCols.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+                tbodyHtml = filtered.length
+                    ? filtered.map((r, idx) => {
+                        const rawMaps = String(r["Maps"] ?? "").trim();
+                        const mapsCell = isValidUrl(rawMaps)
+                            ? `<a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill px-2 py-0">
+                                    <i class="fa-solid fa-location-dot me-1"></i>Maps
+                               </a>`
+                            : `-`;
+
+                        return `
+                            <tr>
+                                <td>${escapeHtml(nilaiAtauStrip(r["No"]))}</td>
+                                <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Nama Masjid / Musala"]))}</td>
+                                <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kategori"]))}</span></td>
+                                <td>${escapeHtml(nilaiAtauStrip(r["Tipologi"]))}</td>
+                                <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
+                                <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kelurahan / Desa"]))}</span></td>
+                                <td class="text-center">${mapsCell}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailMasjid(${idx})">
+                                        <i class="fa-solid fa-circle-info me-1"></i>Detail
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join("")
+                    : `<tr><td colspan="${masjidCols.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
+            } else {
+                const headers = Object.keys(rows[0]);
+                theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+                tbodyHtml = filtered.length
+                    ? filtered.map((r) => {
+                        const tds = headers.map((h) => {
+                            const val = nilaiAtauStrip(r[h]);
+                            if (h === "Kategori" || h === "Jenjang" || h === "Status Tanah") {
+                                return `<td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
+                            }
+                            if (h === "Kelurahan / Desa") {
+                                return `<td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(val)}</span></td>`;
+                            }
+                            return `<td>${escapeHtml(val)}</td>`;
+                        }).join("");
+                        return `<tr>${tds}</tr>`;
+                    }).join("")
+                    : `<tr><td colspan="${headers.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
+            }
 
             area.innerHTML = `
                 <div class="data-card">
