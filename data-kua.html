@@ -142,7 +142,7 @@
             font-weight: 600;
         }
 
-        .masjid-detail-img {
+        .detail-preview-img {
             width: 100%;
             height: 250px;
             object-fit: cover;
@@ -230,7 +230,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pesantren')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-school"></i></span>
                         <h5 class="fw-bold mb-1">Data Pesantren</h5>
-                        <p class="text-muted small mb-0">Daftar pondok pesantren dan alamat wilayahnya</p>
+                        <p class="text-muted small mb-0">Daftar pondok pesantren, alamat, foto, &amp; lokasi maps</p>
                     </button>
                 </div>
 
@@ -264,15 +264,15 @@
         </div>
     </div>
 
-    <!-- Modal Detail Masjid / Musala -->
-    <div class="modal fade" id="modalDetailMasjid" tabindex="-1" aria-hidden="true">
+    <!-- Modal Detail Masjid / Pesantren -->
+    <div class="modal fade" id="modalDetailLembaga" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content rounded-4 border-0 shadow">
                 <div class="modal-header bg-kemenag text-white">
-                    <h5 class="modal-title fw-bold" id="modalMasjidTitle">Detail Masjid / Musala</h5>
+                    <h5 class="modal-title fw-bold" id="modalLembagaTitle">Detail Data</h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
                 </div>
-                <div class="modal-body p-4" id="modalMasjidBody"></div>
+                <div class="modal-body p-4" id="modalLembagaBody"></div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Tutup</button>
                 </div>
@@ -324,7 +324,7 @@
 
         const DATA_SHEET_API_URL = "https://script.google.com/macros/s/AKfycbwqe5_y2toufiGaol3yN6TbH7afvyrK3nGkO-x9Y2t5LxYubnJvOGfO-0XDW5SLj0zi/exec";
 
-        const DEFAULT_MASJID_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
+        const DEFAULT_IMAGE = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
             `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450">
                 <defs>
                     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
@@ -344,7 +344,7 @@
                     <path d="M513 132c-12 10-16 18-16 25h32c0-7-4-15-16-25z"/>
                     <path d="M378 320v-48a22 22 0 0 1 44 0v48z" fill="#e8f5e9"/>
                 </g>
-                <text x="400" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#004d26">Foto Masjid / Musala Belum Tersedia</text>
+                <text x="400" y="368" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#004d26">Foto Belum Tersedia</text>
                 <text x="400" y="395" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" fill="#2e7d32">KUA Kecamatan Purbalingga</text>
             </svg>`
         );
@@ -353,7 +353,7 @@
         let aktifSheet = null;
         let tahunFilterNikah = "SEMUA";
         let nikahCharts = [];
-        let daftarMasjidTerakhir = [];
+        let daftarDetailTerakhir = [];
 
         let filterState = {
             search: "",
@@ -394,7 +394,7 @@
 
         function formatFotoUrl(rawUrl) {
             const url = String(rawUrl ?? "").trim();
-            if (!url || !/^https?:\/\//i.test(url)) return DEFAULT_MASJID_IMAGE;
+            if (!url || !/^https?:\/\//i.test(url)) return DEFAULT_IMAGE;
 
             const matchFileId = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/i);
             if (matchFileId && matchFileId[1]) {
@@ -412,6 +412,15 @@
         function isValidUrl(rawUrl) {
             const s = String(rawUrl ?? "").trim();
             return /^https?:\/\//i.test(s);
+        }
+
+        function renderMapsButton(rawMaps) {
+            if (!isValidUrl(rawMaps)) return `<span class="text-muted">-</span>`;
+            return `
+                <a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill px-3">
+                    <i class="fa-solid fa-map-location-dot me-1"></i>Maps
+                </a>
+            `;
         }
 
         function getField(row, candidates) {
@@ -464,7 +473,9 @@
                 return {
                     "No": getField(row, ["NO", "No"]),
                     "Nama Pondok Pesantren": getField(row, ["NAMA PP", "Nama Pesantren", "Nama"]),
-                    "Alamat": getField(row, ["ALAMAT", "Alamat"])
+                    "Alamat": getField(row, ["ALAMAT", "Alamat"]),
+                    "Maps": getField(row, ["Maps", "MAPS", "Lokasi", "Link Maps"]),
+                    "Foto": getField(row, ["Foto", "FOTO", "Gambar"])
                 };
             }
 
@@ -768,83 +779,108 @@
             return Array.from(set).sort((a, b) => a.localeCompare(b, "id"));
         }
 
-        function bukaDetailMasjid(idx) {
-            const item = daftarMasjidTerakhir[idx];
+        function bukaDetailLembaga(idx) {
+            const item = daftarDetailTerakhir[idx];
             if (!item) return;
 
-            const nama = nilaiAtauStrip(item["Nama Masjid / Musala"]);
-            const kategori = nilaiAtauStrip(item["Kategori"]);
-            const tipologi = nilaiAtauStrip(item["Tipologi"]);
-            const alamat = nilaiAtauStrip(item["Alamat"]);
-            const kelurahan = nilaiAtauStrip(item["Kelurahan / Desa"]);
-            const idMasjid = nilaiAtauStrip(item["ID Masjid"]);
-            const statusTanah = nilaiAtauStrip(item["Status Tanah"]);
-            const pengurus = nilaiAtauStrip(item["Nama Pengurus"]);
-            const telp = nilaiAtauStrip(item["Telp / HP"]);
             const fotoUrl = formatFotoUrl(item["Foto"]);
             const rawMaps = String(item["Maps"] ?? "").trim();
 
-            document.getElementById("modalMasjidTitle").textContent = nama;
+            if (aktifSheet === "Masjid") {
+                const nama = nilaiAtauStrip(item["Nama Masjid / Musala"]);
+                const kategori = nilaiAtauStrip(item["Kategori"]);
+                const tipologi = nilaiAtauStrip(item["Tipologi"]);
+                const alamat = nilaiAtauStrip(item["Alamat"]);
+                const kelurahan = nilaiAtauStrip(item["Kelurahan / Desa"]);
+                const idMasjid = nilaiAtauStrip(item["ID Masjid"]);
+                const statusTanah = nilaiAtauStrip(item["Status Tanah"]);
+                const pengurus = nilaiAtauStrip(item["Nama Pengurus"]);
+                const telp = nilaiAtauStrip(item["Telp / HP"]);
 
-            const mapsHtml = isValidUrl(rawMaps)
-                ? `<a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3">
-                        <i class="fa-solid fa-map-location-dot me-1"></i> Buka di Google Maps
-                   </a>`
-                : `<span class="text-muted">-</span>`;
+                document.getElementById("modalLembagaTitle").textContent = nama;
+                document.getElementById("modalLembagaBody").innerHTML = `
+                    <div class="mb-4 text-center">
+                        <img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(nama)}" class="detail-preview-img" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}';">
+                    </div>
 
-            document.getElementById("modalMasjidBody").innerHTML = `
-                <div class="mb-4 text-center">
-                    <img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(nama)}" class="masjid-detail-img" onerror="this.onerror=null;this.src='${DEFAULT_MASJID_IMAGE}';">
-                </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light dark-mode-box" style="width: 35%;">Nama Masjid / Musala</th>
+                                    <td class="fw-bold">${escapeHtml(nama)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Kategori / Tipologi</th>
+                                    <td>
+                                        <span class="badge badge-soft-green px-2 py-1 rounded-pill me-1">${escapeHtml(kategori)}</span>
+                                        <span class="text-muted small">${escapeHtml(tipologi)}</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">ID Masjid</th>
+                                    <td>${escapeHtml(idMasjid)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Status Tanah</th>
+                                    <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(statusTanah)}</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Nama Pengurus</th>
+                                    <td>${escapeHtml(pengurus)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Telp / HP</th>
+                                    <td>${escapeHtml(telp)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Alamat</th>
+                                    <td>${escapeHtml(alamat)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Kelurahan / Desa</th>
+                                    <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(kelurahan)}</span></td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Maps</th>
+                                    <td>${renderMapsButton(rawMaps)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            } else if (aktifSheet === "Pesantren") {
+                const namaPp = nilaiAtauStrip(item["Nama Pondok Pesantren"]);
+                const alamat = nilaiAtauStrip(item["Alamat"]);
 
-                <div class="table-responsive">
-                    <table class="table table-bordered align-middle mb-0">
-                        <tbody>
-                            <tr>
-                                <th class="bg-light dark-mode-box" style="width: 35%;">Nama Masjid / Musala</th>
-                                <td class="fw-bold">${escapeHtml(nama)}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Kategori / Tipologi</th>
-                                <td>
-                                    <span class="badge badge-soft-green px-2 py-1 rounded-pill me-1">${escapeHtml(kategori)}</span>
-                                    <span class="text-muted small">${escapeHtml(tipologi)}</span>
-                                </td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">ID Masjid</th>
-                                <td>${escapeHtml(idMasjid)}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Status Tanah</th>
-                                <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(statusTanah)}</span></td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Nama Pengurus</th>
-                                <td>${escapeHtml(pengurus)}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Telp / HP</th>
-                                <td>${escapeHtml(telp)}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Alamat</th>
-                                <td>${escapeHtml(alamat)}</td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Kelurahan / Desa</th>
-                                <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(kelurahan)}</span></td>
-                            </tr>
-                            <tr>
-                                <th class="bg-light dark-mode-box">Lokasi Maps</th>
-                                <td>${mapsHtml}</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            `;
+                document.getElementById("modalLembagaTitle").textContent = namaPp;
+                document.getElementById("modalLembagaBody").innerHTML = `
+                    <div class="mb-4 text-center">
+                        <img src="${escapeHtml(fotoUrl)}" alt="${escapeHtml(namaPp)}" class="detail-preview-img" onerror="this.onerror=null;this.src='${DEFAULT_IMAGE}';">
+                    </div>
 
-            const modalEl = document.getElementById("modalDetailMasjid");
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0">
+                            <tbody>
+                                <tr>
+                                    <th class="bg-light dark-mode-box" style="width: 35%;">Nama Pondok Pesantren</th>
+                                    <td class="fw-bold">${escapeHtml(namaPp)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Alamat</th>
+                                    <td>${escapeHtml(alamat)}</td>
+                                </tr>
+                                <tr>
+                                    <th class="bg-light dark-mode-box">Maps</th>
+                                    <td>${renderMapsButton(rawMaps)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            const modalEl = document.getElementById("modalDetailLembaga");
             const modalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
             modalInstance.show();
         }
@@ -948,36 +984,46 @@
             let tbodyHtml = "";
 
             if (namaSheet === "Masjid") {
-                daftarMasjidTerakhir = filtered;
+                daftarDetailTerakhir = filtered;
                 const masjidCols = ["No", "Nama Masjid / Musala", "Kategori", "Tipologi", "Alamat", "Kelurahan / Desa", "Maps", "Aksi"];
                 theadHtml = masjidCols.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
                 tbodyHtml = filtered.length
-                    ? filtered.map((r, idx) => {
-                        const rawMaps = String(r["Maps"] ?? "").trim();
-                        const mapsCell = isValidUrl(rawMaps)
-                            ? `<a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill px-2 py-0">
-                                    <i class="fa-solid fa-location-dot me-1"></i>Maps
-                               </a>`
-                            : `-`;
-
-                        return `
-                            <tr>
-                                <td>${escapeHtml(nilaiAtauStrip(r["No"]))}</td>
-                                <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Nama Masjid / Musala"]))}</td>
-                                <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kategori"]))}</span></td>
-                                <td>${escapeHtml(nilaiAtauStrip(r["Tipologi"]))}</td>
-                                <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
-                                <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kelurahan / Desa"]))}</span></td>
-                                <td class="text-center">${mapsCell}</td>
-                                <td class="text-center">
-                                    <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailMasjid(${idx})">
-                                        <i class="fa-solid fa-circle-info me-1"></i>Detail
-                                    </button>
-                                </td>
-                            </tr>
-                        `;
-                    }).join("")
+                    ? filtered.map((r, idx) => `
+                        <tr>
+                            <td>${escapeHtml(nilaiAtauStrip(r["No"]))}</td>
+                            <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Nama Masjid / Musala"]))}</td>
+                            <td><span class="badge badge-soft-green px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kategori"]))}</span></td>
+                            <td>${escapeHtml(nilaiAtauStrip(r["Tipologi"]))}</td>
+                            <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
+                            <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kelurahan / Desa"]))}</span></td>
+                            <td class="text-center">${renderMapsButton(r["Maps"])}</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailLembaga(${idx})">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Detail
+                                </button>
+                            </td>
+                        </tr>
+                    `).join("")
                     : `<tr><td colspan="${masjidCols.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
+            } else if (namaSheet === "Pesantren") {
+                daftarDetailTerakhir = filtered;
+                const pesantrenCols = ["No", "Nama Pondok Pesantren", "Alamat", "Maps", "Aksi"];
+                theadHtml = pesantrenCols.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
+                tbodyHtml = filtered.length
+                    ? filtered.map((r, idx) => `
+                        <tr>
+                            <td>${escapeHtml(nilaiAtauStrip(r["No"]))}</td>
+                            <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Nama Pondok Pesantren"]))}</td>
+                            <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
+                            <td class="text-center">${renderMapsButton(r["Maps"])}</td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailLembaga(${idx})">
+                                    <i class="fa-solid fa-circle-info me-1"></i>Detail
+                                </button>
+                            </td>
+                        </tr>
+                    `).join("")
+                    : `<tr><td colspan="${pesantrenCols.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
             } else {
                 const headers = Object.keys(rows[0]);
                 theadHtml = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
