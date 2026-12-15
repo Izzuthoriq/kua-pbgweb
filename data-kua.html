@@ -222,7 +222,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Masjid')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-mosque"></i></span>
                         <h5 class="fw-bold mb-1">Data Masjid &amp; Musala</h5>
-                        <p class="text-muted small mb-0">Data masjid/musala, lokasi maps, foto, &amp; rincian pengurus</p>
+                        <p class="text-muted small mb-0">Resume, grafik, foto, maps, &amp; rincian pengurus</p>
                     </button>
                 </div>
 
@@ -353,6 +353,7 @@
         let aktifSheet = null;
         let tahunFilterNikah = "SEMUA";
         let nikahCharts = [];
+        let masjidCharts = [];
         let daftarDetailTerakhir = [];
 
         let filterState = {
@@ -418,7 +419,7 @@
             if (!isValidUrl(rawMaps)) return `<span class="text-muted">-</span>`;
             return `
                 <a href="${escapeHtml(rawMaps)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline-success btn-sm rounded-pill px-3">
-                    <i class="fa-solid fa-map-location-dot me-1"></i>Maps
+                    <i class="fa-solid fa-map-location-dot me-1"></i>Buka Maps
                 </a>
             `;
         }
@@ -549,9 +550,17 @@
             nikahCharts = [];
         }
 
+        function bersihkanChartsMasjid() {
+            masjidCharts.forEach((ch) => {
+                try { ch.destroy(); } catch (e) {}
+            });
+            masjidCharts = [];
+        }
+
         function kembaliKeMenuData() {
             aktifSheet = null;
             bersihkanChartsNikah();
+            bersihkanChartsMasjid();
             document.getElementById("detailDataSection").style.display = "none";
             document.getElementById("menuSelectorSection").style.display = "block";
         }
@@ -569,6 +578,7 @@
 
         function renderTabNikah(rows) {
             bersihkanChartsNikah();
+            bersihkanChartsMasjid();
             const area = document.getElementById("contentArea");
             if (!rows.length) {
                 area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Nikah.</div>`;
@@ -770,6 +780,160 @@
             nikahCharts.push(chart);
         }
 
+        function countByField(rows, fieldName) {
+            const map = {};
+            rows.forEach((r) => {
+                const key = nilaiAtauStrip(r[fieldName]);
+                const label = key === "-" ? "Tidak Tercatat" : key;
+                map[label] = (map[label] || 0) + 1;
+            });
+            return map;
+        }
+
+        function renderResumeAndChartsMasjid(filteredRows, totalRows) {
+            bersihkanChartsMasjid();
+
+            const jumlahMasjid = filteredRows.filter((r) => String(r["Kategori"] || "").toLowerCase() === "masjid").length;
+            const jumlahMusala = filteredRows.filter((r) => String(r["Kategori"] || "").toLowerCase() === "musala").length;
+            const kelurahanUnik = new Set(
+                filteredRows.map((r) => nilaiAtauStrip(r["Kelurahan / Desa"])).filter((v) => v !== "-")
+            ).size;
+
+            const katCounts = countByField(filteredRows, "Kategori");
+            const tanahCounts = countByField(filteredRows, "Status Tanah");
+
+            const html = `
+                <div class="data-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-kemenag mb-0">Resume &amp; Grafik Masjid / Musala</h5>
+                            <small class="text-muted">Ringkasan data sesuai filter aktif (${filteredRows.length} dari ${totalRows} data)</small>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Total Data Ditampilkan</small>
+                                <div class="fs-3 fw-bold text-dark dark-mode-text">${filteredRows.length}</div>
+                                <small class="text-muted">Dari ${totalRows} total data</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Jumlah Masjid</small>
+                                <div class="fs-3 fw-bold text-kemenag">${jumlahMasjid}</div>
+                                <small class="text-success fw-semibold">Kategori Masjid</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Jumlah Musala</small>
+                                <div class="fs-3 fw-bold text-warning">${jumlahMusala}</div>
+                                <small class="text-warning fw-semibold">Kategori Musala</small>
+                            </div>
+                        </div>
+                        <div class="col-sm-6 col-lg-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Kelurahan / Desa</small>
+                                <div class="fs-3 fw-bold text-kemenag">${kelurahanUnik}</div>
+                                <small class="text-muted">Wilayah tercakup</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 pt-2 border-top">
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box h-100">
+                                <h6 class="fw-bold text-center mb-2">Sebaran Kategori (Masjid vs Musala)</h6>
+                                <div style="height: 240px;">
+                                    <canvas id="chartMasjidKategori"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box h-100">
+                                <h6 class="fw-bold text-center mb-2">Sebaran Status Tanah</h6>
+                                <div style="height: 240px;">
+                                    <canvas id="chartMasjidTanah"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            return { html, katCounts, tanahCounts };
+        }
+
+        function mountChartsMasjid(katCounts, tanahCounts) {
+            const ctxKat = document.getElementById("chartMasjidKategori");
+            if (ctxKat && window.Chart) {
+                const labelsKat = Object.keys(katCounts);
+                const valsKat = Object.values(katCounts);
+                const c1 = new Chart(ctxKat, {
+                    type: "doughnut",
+                    data: {
+                        labels: labelsKat,
+                        datasets: [{
+                            data: valsKat,
+                            backgroundColor: ["#006633", "#f0ad4e", "#2e86de", "#8e44ad"]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: "bottom" },
+                            datalabels: {
+                                color: "#ffffff",
+                                font: { weight: "bold", size: 12 },
+                                formatter: (v) => (v > 0 ? v : "")
+                            }
+                        }
+                    }
+                });
+                masjidCharts.push(c1);
+            }
+
+            const ctxTanah = document.getElementById("chartMasjidTanah");
+            if (ctxTanah && window.Chart) {
+                const labelsTanah = Object.keys(tanahCounts);
+                const valsTanah = Object.values(tanahCounts);
+                const c2 = new Chart(ctxTanah, {
+                    type: "bar",
+                    data: {
+                        labels: labelsTanah,
+                        datasets: [{
+                            label: "Jumlah",
+                            data: valsTanah,
+                            backgroundColor: "#006633",
+                            borderRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 18 } },
+                        plugins: {
+                            legend: { display: false },
+                            datalabels: {
+                                anchor: "end",
+                                align: "top",
+                                offset: 2,
+                                font: { weight: "bold", size: 11 },
+                                formatter: (v) => v
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+                masjidCharts.push(c2);
+            }
+        }
+
         function buildUniqueOptions(rows, fieldName) {
             const set = new Set();
             rows.forEach((r) => {
@@ -886,6 +1050,7 @@
         }
 
         function renderTabTerfilter(namaSheet, rows) {
+            bersihkanChartsMasjid();
             const area = document.getElementById("contentArea");
             if (!rows.length) {
                 area.innerHTML = `
@@ -982,10 +1147,12 @@
 
             let theadHtml = "";
             let tbodyHtml = "";
+            let masjidSummary = null;
 
             if (namaSheet === "Masjid") {
                 daftarDetailTerakhir = filtered;
-                const masjidCols = ["No", "Nama Masjid / Musala", "Kategori", "Tipologi", "Alamat", "Kelurahan / Desa", "Maps", "Aksi"];
+                masjidSummary = renderResumeAndChartsMasjid(filtered, rows.length);
+                const masjidCols = ["No", "Nama Masjid / Musala", "Kategori", "Tipologi", "Alamat", "Kelurahan / Desa", "Aksi"];
                 theadHtml = masjidCols.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
                 tbodyHtml = filtered.length
                     ? filtered.map((r, idx) => `
@@ -996,7 +1163,6 @@
                             <td>${escapeHtml(nilaiAtauStrip(r["Tipologi"]))}</td>
                             <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
                             <td><span class="badge badge-soft-amber px-2 py-1 rounded-pill">${escapeHtml(nilaiAtauStrip(r["Kelurahan / Desa"]))}</span></td>
-                            <td class="text-center">${renderMapsButton(r["Maps"])}</td>
                             <td class="text-center">
                                 <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailLembaga(${idx})">
                                     <i class="fa-solid fa-circle-info me-1"></i>Detail
@@ -1007,7 +1173,7 @@
                     : `<tr><td colspan="${masjidCols.length}" class="text-center text-muted py-4">Tidak ada data yang sesuai dengan filter.</td></tr>`;
             } else if (namaSheet === "Pesantren") {
                 daftarDetailTerakhir = filtered;
-                const pesantrenCols = ["No", "Nama Pondok Pesantren", "Alamat", "Maps", "Aksi"];
+                const pesantrenCols = ["No", "Nama Pondok Pesantren", "Alamat", "Aksi"];
                 theadHtml = pesantrenCols.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
                 tbodyHtml = filtered.length
                     ? filtered.map((r, idx) => `
@@ -1015,7 +1181,6 @@
                             <td>${escapeHtml(nilaiAtauStrip(r["No"]))}</td>
                             <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Nama Pondok Pesantren"]))}</td>
                             <td>${escapeHtml(nilaiAtauStrip(r["Alamat"]))}</td>
-                            <td class="text-center">${renderMapsButton(r["Maps"])}</td>
                             <td class="text-center">
                                 <button type="button" class="btn btn-success btn-sm rounded-pill px-3" onclick="bukaDetailLembaga(${idx})">
                                     <i class="fa-solid fa-circle-info me-1"></i>Detail
@@ -1045,6 +1210,7 @@
             }
 
             area.innerHTML = `
+                ${masjidSummary ? masjidSummary.html : ""}
                 <div class="data-card">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
                         <div>
@@ -1078,6 +1244,10 @@
                     </div>
                 </div>
             `;
+
+            if (masjidSummary) {
+                mountChartsMasjid(masjidSummary.katCounts, masjidSummary.tanahCounts);
+            }
         }
 
         function onFilterChange() {
