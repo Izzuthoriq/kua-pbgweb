@@ -209,7 +209,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Nikah')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-ring"></i></span>
                         <h5 class="fw-bold mb-1">Data Nikah</h5>
-                        <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun &amp; rincian bulanan (Kantor vs Luar)</p>
+                        <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun</p>
                     </button>
                 </div>
 
@@ -225,7 +225,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pemeluk Agama')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-people-group"></i></span>
                         <h5 class="fw-bold mb-1">Pemeluk Agama</h5>
-                        <p class="text-muted small mb-0">Statistik jumlah pemeluk agama di wilayah KUA Purbalingga</p>
+                        <p class="text-muted small mb-0">Statistik jumlah pemeluk agama di wilayah Kecamatan Purbalingga</p>
                     </button>
                 </div>
 
@@ -233,7 +233,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('LPQ')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-book-open"></i></span>
                         <h5 class="fw-bold mb-1">Data LPQ</h5>
-                        <p class="text-muted small mb-0">Daftar lembaga pendidikan Al-Qur'an, ketua, &amp; lokasi</p>
+                        <p class="text-muted small mb-0">Daftar lembaga pendidikan Al-Qur'an kecamatan Purbalingga</p>
                     </button>
                 </div>
 
@@ -241,7 +241,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Masjid')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-mosque"></i></span>
                         <h5 class="fw-bold mb-1">Data Masjid &amp; Musala</h5>
-                        <p class="text-muted small mb-0">Resume, grafik, foto, maps, &amp; rincian pengurus</p>
+                        <p class="text-muted small mb-0">Rincian data masjid dan musala kecamatan purbalingga</p>
                     </button>
                 </div>
 
@@ -249,7 +249,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pesantren')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-school"></i></span>
                         <h5 class="fw-bold mb-1">Data Pesantren</h5>
-                        <p class="text-muted small mb-0">Daftar pondok pesantren, alamat, foto, &amp; lokasi maps</p>
+                        <p class="text-muted small mb-0">Daftar pondok pesantren kecamatan purbalingga</p>
                     </button>
                 </div>
 
@@ -257,7 +257,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Madin')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-graduation-cap"></i></span>
                         <h5 class="fw-bold mb-1">Data Madin</h5>
-                        <p class="text-muted small mb-0">Daftar madrasah diniyah, jenjang, kepala, &amp; NSDT</p>
+                        <p class="text-muted small mb-0">Daftar madrasah diniyah kecamatan Purbalingga </p>
                     </button>
                 </div>
 
@@ -555,7 +555,7 @@
             const area = document.getElementById("contentArea");
             area.innerHTML = `
                 <div class="data-card text-center py-5 text-muted">
-                    <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat data ${escapeHtml(namaSheet)} dari Google Sheets...
+                    <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat data ${escapeHtml(namaSheet)} ...
                 </div>`;
 
             try {
@@ -566,7 +566,7 @@
                 area.innerHTML = `
                     <div class="data-card text-center text-danger py-4">
                         <i class="fa-solid fa-triangle-exclamation fs-3 mb-2"></i>
-                        <p class="mb-0 fw-semibold">Gagal memuat data dari Google Sheets.</p>
+                        <p class="mb-0 fw-semibold">Gagal memuat data.</p>
                     </div>`;
             }
         }
