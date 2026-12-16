@@ -209,7 +209,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Nikah')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-ring"></i></span>
                         <h5 class="fw-bold mb-1">Data Nikah</h5>
-                        <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun</p>
+                        <p class="text-muted small mb-0">Rekap peristiwa nikah per tahun &amp; rincian bulanan (Kantor vs Luar)</p>
                     </button>
                 </div>
 
@@ -225,7 +225,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pemeluk Agama')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-people-group"></i></span>
                         <h5 class="fw-bold mb-1">Pemeluk Agama</h5>
-                        <p class="text-muted small mb-0">Statistik jumlah pemeluk agama di wilayah Kecamatan Purbalingga</p>
+                        <p class="text-muted small mb-0">Statistik jumlah pemeluk agama di wilayah KUA Purbalingga</p>
                     </button>
                 </div>
 
@@ -233,7 +233,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('LPQ')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-book-open"></i></span>
                         <h5 class="fw-bold mb-1">Data LPQ</h5>
-                        <p class="text-muted small mb-0">Daftar lembaga pendidikan Al-Qur'an kecamatan Purbalingga</p>
+                        <p class="text-muted small mb-0">Daftar lembaga pendidikan Al-Qur'an, ketua, &amp; lokasi</p>
                     </button>
                 </div>
 
@@ -241,7 +241,15 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Masjid')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-mosque"></i></span>
                         <h5 class="fw-bold mb-1">Data Masjid &amp; Musala</h5>
-                        <p class="text-muted small mb-0">Rincian data masjid dan musala kecamatan purbalingga</p>
+                        <p class="text-muted small mb-0">Resume, grafik, foto, maps, &amp; rincian pengurus</p>
+                    </button>
+                </div>
+
+                <div class="col-12 col-sm-6 col-lg-4">
+                    <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Wakaf')">
+                        <span class="menu-tile-icon"><i class="fa-solid fa-hand-holding-heart"></i></span>
+                        <h5 class="fw-bold mb-1">Data Wakaf</h5>
+                        <p class="text-muted small mb-0">Rekap tanah wakaf per wilayah, sertifikat, &amp; peruntukan</p>
                     </button>
                 </div>
 
@@ -249,7 +257,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Pesantren')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-school"></i></span>
                         <h5 class="fw-bold mb-1">Data Pesantren</h5>
-                        <p class="text-muted small mb-0">Daftar pondok pesantren kecamatan purbalingga</p>
+                        <p class="text-muted small mb-0">Daftar pondok pesantren, alamat, foto, &amp; lokasi maps</p>
                     </button>
                 </div>
 
@@ -257,7 +265,7 @@
                     <button type="button" class="menu-tile-card" onclick="bukaDataSheet('Madin')">
                         <span class="menu-tile-icon"><i class="fa-solid fa-graduation-cap"></i></span>
                         <h5 class="fw-bold mb-1">Data Madin</h5>
-                        <p class="text-muted small mb-0">Daftar madrasah diniyah kecamatan Purbalingga </p>
+                        <p class="text-muted small mb-0">Daftar madrasah diniyah, jenjang, kepala, &amp; NSDT</p>
                     </button>
                 </div>
 
@@ -283,7 +291,6 @@
         </div>
     </div>
 
-    <!-- Modal Detail Masjid / Pesantren -->
     <div class="modal fade" id="modalDetailLembaga" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content rounded-4 border-0 shadow">
@@ -403,7 +410,6 @@
             const raw = String(val).trim();
             if (!raw) return 0;
 
-            // Tangani format ribuan titik (misal 58.065) atau koma (misal 58,065)
             const cleaned = raw.replace(/\.(?=\d{3}(\D|$))/g, "").replace(/,(?=\d{3}(\D|$))/g, "").replace(/,/g, "");
             const num = Number(cleaned);
             return Number.isNaN(num) ? 0 : num;
@@ -498,6 +504,19 @@
                 };
             }
 
+            if (sheetName === "Wakaf") {
+                return {
+                    "Wilayah": titleCase(getField(row, ["WILAYAH", "Wilayah"])),
+                    "Wakaf": parseFormattedNumber(getField(row, ["WAKAF", "Wakaf"])),
+                    "Sertifikat Baru": parseFormattedNumber(getField(row, ["SERTIFIKAT BARU", "Sertifikat Baru"])),
+                    "Sertifikat Lama": parseFormattedNumber(getField(row, ["SERTIFIKAT LAMA", "Sertifikat Lama"])),
+                    "Belum Sertifikat": parseFormattedNumber(getField(row, ["BELUM SERTIFIKAT", "Belum Sertifikat"])),
+                    "Masjid": parseFormattedNumber(getField(row, ["MASJID", "Masjid"])),
+                    "Pendidikan": parseFormattedNumber(getField(row, ["PENDIDIKAN", "Pendidikan"])),
+                    "Lain Lain": parseFormattedNumber(getField(row, ["LAIN LAIN", "Lain Lain", "Lain-Lain"]))
+                };
+            }
+
             if (sheetName === "Pesantren") {
                 return {
                     "No": getField(row, ["NO", "No"]),
@@ -555,7 +574,7 @@
             const area = document.getElementById("contentArea");
             area.innerHTML = `
                 <div class="data-card text-center py-5 text-muted">
-                    <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat data ${escapeHtml(namaSheet)} ...
+                    <i class="fa-solid fa-spinner fa-spin me-2"></i>Memuat data ${escapeHtml(namaSheet)} dari Google Sheets...
                 </div>`;
 
             try {
@@ -566,7 +585,7 @@
                 area.innerHTML = `
                     <div class="data-card text-center text-danger py-4">
                         <i class="fa-solid fa-triangle-exclamation fs-3 mb-2"></i>
-                        <p class="mb-0 fw-semibold">Gagal memuat data.</p>
+                        <p class="mb-0 fw-semibold">Gagal memuat data dari Google Sheets.</p>
                     </div>`;
             }
         }
@@ -596,9 +615,284 @@
                 renderTabTempatIbadah(rawRows);
             } else if (aktifSheet === "Pemeluk Agama") {
                 renderTabPemelukAgama(rawRows);
+            } else if (aktifSheet === "Wakaf") {
+                const mappedRows = rawRows.map((r) => mapRowBySheet("Wakaf", r));
+                renderTabWakaf(mappedRows);
             } else {
                 const mappedRows = rawRows.map((r) => mapRowBySheet(aktifSheet, r));
                 renderTabTerfilter(aktifSheet, mappedRows);
+            }
+        }
+
+        function renderTabWakaf(rows) {
+            const area = document.getElementById("contentArea");
+            if (!rows.length) {
+                area.innerHTML = `<div class="data-card text-center text-muted py-4">Belum ada data pada sheet Wakaf.</div>`;
+                return;
+            }
+
+            const wilayahOptions = buildUniqueOptions(rows, "Wilayah");
+            const q = filterState.search.toLowerCase().trim();
+
+            const filtered = rows.filter((r) => {
+                if (filterState.wilayah && String(r["Wilayah"] || "") !== filterState.wilayah) return false;
+                if (q && !String(r["Wilayah"] || "").toLowerCase().includes(q)) return false;
+                return true;
+            });
+
+            const totals = filtered.reduce((acc, r) => {
+                acc.wakaf += parseFormattedNumber(r["Wakaf"]);
+                acc.sertifikatBaru += parseFormattedNumber(r["Sertifikat Baru"]);
+                acc.sertifikatLama += parseFormattedNumber(r["Sertifikat Lama"]);
+                acc.belumSertifikat += parseFormattedNumber(r["Belum Sertifikat"]);
+                acc.masjid += parseFormattedNumber(r["Masjid"]);
+                acc.pendidikan += parseFormattedNumber(r["Pendidikan"]);
+                acc.lainLain += parseFormattedNumber(r["Lain Lain"]);
+                return acc;
+            }, {
+                wakaf: 0,
+                sertifikatBaru: 0,
+                sertifikatLama: 0,
+                belumSertifikat: 0,
+                masjid: 0,
+                pendidikan: 0,
+                lainLain: 0
+            });
+
+            const tableRowsHtml = filtered.length
+                ? filtered.map((r, i) => `
+                    <tr>
+                        <td>${i + 1}</td>
+                        <td class="fw-semibold">${escapeHtml(nilaiAtauStrip(r["Wilayah"]))}</td>
+                        <td class="text-end fw-bold text-kemenag">${formatRibuan(r["Wakaf"])}</td>
+                        <td class="text-end">${formatRibuan(r["Sertifikat Baru"])}</td>
+                        <td class="text-end">${formatRibuan(r["Sertifikat Lama"])}</td>
+                        <td class="text-end">${formatRibuan(r["Belum Sertifikat"])}</td>
+                        <td class="text-end">${formatRibuan(r["Masjid"])}</td>
+                        <td class="text-end">${formatRibuan(r["Pendidikan"])}</td>
+                        <td class="text-end">${formatRibuan(r["Lain Lain"])}</td>
+                    </tr>
+                `).join("")
+                : `<tr><td colspan="9" class="text-center text-muted py-4">Tidak ada data wakaf yang sesuai dengan filter.</td></tr>`;
+
+            area.innerHTML = `
+                <div class="data-card mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                        <div>
+                            <h5 class="fw-bold text-kemenag mb-0">Rekapitulasi &amp; Grafik Data Wakaf</h5>
+                            <small class="text-muted">Menampilkan <strong>${filtered.length}</strong> dari <strong>${rows.length}</strong> wilayah di KUA Kecamatan Purbalingga</small>
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFilter()">
+                            <i class="fa-solid fa-rotate-left me-1"></i> Reset Filter
+                        </button>
+                    </div>
+
+                    <div class="filter-panel">
+                        <div class="row g-2 align-items-end">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold mb-1">Cari Wilayah</label>
+                                <div class="input-group input-group-sm">
+                                    <span class="input-group-text"><i class="fa-solid fa-magnifying-glass"></i></span>
+                                    <input type="text" class="form-control" id="filterSearch" value="${escapeHtml(filterState.search)}" placeholder="Ketik nama kelurahan/desa..." oninput="onFilterChange()">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold mb-1">Filter Wilayah</label>
+                                <select class="form-select form-select-sm" id="filterWilayah" onchange="onFilterChange()">
+                                    <option value="">Semua Wilayah</option>
+                                    ${wilayahOptions.map((w) => `<option value="${escapeHtml(w)}" ${filterState.wilayah === w ? "selected" : ""}>${escapeHtml(w)}</option>`).join("")}
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-6 col-md-3">
+                            <div class="stat-box border-success bg-success bg-opacity-10">
+                                <small class="text-success fw-bold d-block mb-1">Total Wakaf</small>
+                                <div class="fs-3 fw-bold text-kemenag">${formatRibuan(totals.wakaf)}</div>
+                                <small class="text-muted">${filtered.length} wilayah</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Sertifikat Baru</small>
+                                <div class="fs-3 fw-bold text-kemenag">${formatRibuan(totals.sertifikatBaru)}</div>
+                                <small class="text-muted">Status bersertifikat baru</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Sertifikat Lama</small>
+                                <div class="fs-3 fw-bold text-kemenag">${formatRibuan(totals.sertifikatLama)}</div>
+                                <small class="text-muted">Status bersertifikat lama</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Belum Sertifikat</small>
+                                <div class="fs-3 fw-bold text-warning">${formatRibuan(totals.belumSertifikat)}</div>
+                                <small class="text-warning fw-semibold">Perlu proses sertifikasi</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Peruntukan Masjid</small>
+                                <div class="fs-4 fw-bold text-kemenag">${formatRibuan(totals.masjid)}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Peruntukan Pendidikan</small>
+                                <div class="fs-4 fw-bold text-kemenag">${formatRibuan(totals.pendidikan)}</div>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="stat-box">
+                                <small class="text-muted d-block mb-1">Lain-Lain</small>
+                                <div class="fs-4 fw-bold text-kemenag">${formatRibuan(totals.lainLain)}</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-4 pt-2 border-top">
+                        <div class="col-lg-8">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box h-100">
+                                <h6 class="fw-bold text-center mb-2">Jumlah Wakaf &amp; Status Sertifikat Per Wilayah</h6>
+                                <div style="height: 300px;">
+                                    <canvas id="chartWakafWilayah"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="p-3 rounded-3 border bg-white dark-mode-box h-100">
+                                <h6 class="fw-bold text-center mb-2">Peruntukan Wakaf</h6>
+                                <div style="height: 300px;">
+                                    <canvas id="chartWakafPeruntukan"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="data-card">
+                    <h5 class="fw-bold text-kemenag mb-3">Tabel Rincian Data Wakaf Per Wilayah</h5>
+                    <div class="table-responsive table-responsive-sticky">
+                        <table class="table table-bordered table-hover align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>No</th>
+                                    <th>Wilayah</th>
+                                    <th class="text-end">Wakaf</th>
+                                    <th class="text-end">Sertifikat Baru</th>
+                                    <th class="text-end">Sertifikat Lama</th>
+                                    <th class="text-end">Belum Sertifikat</th>
+                                    <th class="text-end">Masjid</th>
+                                    <th class="text-end">Pendidikan</th>
+                                    <th class="text-end">Lain Lain</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRowsHtml}
+                                <tr class="table-success fw-bold">
+                                    <td colspan="2">Total</td>
+                                    <td class="text-end">${formatRibuan(totals.wakaf)}</td>
+                                    <td class="text-end">${formatRibuan(totals.sertifikatBaru)}</td>
+                                    <td class="text-end">${formatRibuan(totals.sertifikatLama)}</td>
+                                    <td class="text-end">${formatRibuan(totals.belumSertifikat)}</td>
+                                    <td class="text-end">${formatRibuan(totals.masjid)}</td>
+                                    <td class="text-end">${formatRibuan(totals.pendidikan)}</td>
+                                    <td class="text-end">${formatRibuan(totals.lainLain)}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            const ctxWil = document.getElementById("chartWakafWilayah");
+            if (ctxWil && window.Chart && filtered.length) {
+                const cWil = new Chart(ctxWil, {
+                    type: "bar",
+                    data: {
+                        labels: filtered.map((r) => r["Wilayah"]),
+                        datasets: [
+                            {
+                                label: "Total Wakaf",
+                                data: filtered.map((r) => r["Wakaf"]),
+                                backgroundColor: "#006633",
+                                borderRadius: 4
+                            },
+                            {
+                                label: "Sertifikat Baru",
+                                data: filtered.map((r) => r["Sertifikat Baru"]),
+                                backgroundColor: "#2ecc71",
+                                borderRadius: 4
+                            },
+                            {
+                                label: "Sertifikat Lama",
+                                data: filtered.map((r) => r["Sertifikat Lama"]),
+                                backgroundColor: "#2e86de",
+                                borderRadius: 4
+                            },
+                            {
+                                label: "Belum Sertifikat",
+                                data: filtered.map((r) => r["Belum Sertifikat"]),
+                                backgroundColor: "#f0ad4e",
+                                borderRadius: 4
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        layout: { padding: { top: 18 } },
+                        plugins: {
+                            legend: { position: "bottom" },
+                            datalabels: {
+                                anchor: "end",
+                                align: "top",
+                                offset: 1,
+                                font: { weight: "bold", size: 9 },
+                                formatter: (v) => (v > 0 ? v : "")
+                            }
+                        },
+                        scales: {
+                            y: { beginAtZero: true }
+                        }
+                    }
+                });
+                activeCharts.push(cWil);
+            }
+
+            const ctxPer = document.getElementById("chartWakafPeruntukan");
+            if (ctxPer && window.Chart) {
+                const cPer = new Chart(ctxPer, {
+                    type: "doughnut",
+                    data: {
+                        labels: ["Masjid", "Pendidikan", "Lain Lain"],
+                        datasets: [{
+                            data: [totals.masjid, totals.pendidikan, totals.lainLain],
+                            backgroundColor: ["#006633", "#2e86de", "#f0ad4e"]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: "bottom" },
+                            datalabels: {
+                                color: "#ffffff",
+                                font: { weight: "bold", size: 12 },
+                                formatter: (v) => (v > 0 ? v : "")
+                            }
+                        }
+                    }
+                });
+                activeCharts.push(cPer);
             }
         }
 
