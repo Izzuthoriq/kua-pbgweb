@@ -308,6 +308,21 @@
             body.scrollTop = body.scrollHeight;
         }
 
+        function tampilkanPengalihanWa(query) {
+            const waUrl = buatLinkWaAdmin(query);
+            tambahPesanBot(`
+                Pertanyaan Anda berada di luar topik layanan yang tersedia atau belum terdata di sistem ini. Silakan hubungi admin KUA secara langsung melalui WhatsApp:
+                <div class="mt-2 d-flex flex-wrap gap-2">
+                    <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
+                        <i class="fa-brands fa-whatsapp me-1"></i> Hubungi Admin (0851-3666-6916)
+                    </a>
+                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="tampilkanDaftarSemuaLayanan()">
+                        Lihat Daftar Layanan
+                    </button>
+                </div>
+            `);
+        }
+
         function getField(item, name) {
             const key = Object.keys(item || {}).find((k) => k.toLowerCase().includes(name.toLowerCase()));
             return key ? String(item[key] || "").trim() : "";
@@ -349,7 +364,7 @@
             if (found) {
                 tambahPesanBot(`Berikut informasi lengkap untuk layanan tersebut:${renderKartuLayanan(found)}`);
             } else {
-                prosesPertanyaan(namaLayanan);
+                tanyaDenganAiAtauFallback(namaLayanan);
             }
         }
 
@@ -405,18 +420,7 @@
                 .sort((a, b) => b.score - a.score);
 
             if (!ranked.length) {
-                const waUrl = buatLinkWaAdmin(query);
-                tambahPesanBot(`
-                    Pertanyaan Anda berada di luar topik layanan yang tersedia atau belum terdata di sistem ini. Silakan hubungi admin KUA secara langsung melalui WhatsApp:
-                    <div class="mt-2 d-flex flex-wrap gap-2">
-                        <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
-                            <i class="fa-brands fa-whatsapp me-1"></i> Hubungi Admin (0851-3666-6916)
-                        </a>
-                        <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="tampilkanDaftarSemuaLayanan()">
-                            Lihat Daftar Layanan
-                        </button>
-                    </div>
-                `);
+                tampilkanPengalihanWa(query);
                 return;
             }
 
@@ -435,6 +439,50 @@
             }
         }
 
+        async function tanyaDenganAiAtauFallback(query) {
+            const qLower = query.toLowerCase();
+            if (qLower.includes("semua layanan") || qLower.includes("daftar layanan") || qLower === "menu" || qLower === "bantuan") {
+                tampilkanDaftarSemuaLayanan();
+                return;
+            }
+
+            const body = document.getElementById("chatBody");
+            const loadingRow = document.createElement("div");
+            loadingRow.className = "msg-row bot";
+            loadingRow.id = "loadingBubble";
+            loadingRow.innerHTML = `<div class="msg-bubble text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>Sedang mencari jawaban...</div>`;
+            body.appendChild(loadingRow);
+            body.scrollTop = body.scrollHeight;
+
+            try {
+                const res = await fetch(LAYANAN_API_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({ question: query })
+                });
+                const result = await res.json();
+
+                const el = document.getElementById("loadingBubble");
+                if (el) el.remove();
+
+                if (result.mode === "ai" && result.answer) {
+                    const formatted = escapeHtml(result.answer)
+                        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+                        .replace(/\n/g, "<br>");
+                    tambahPesanBot(formatted);
+                } else if (result.mode === "out_of_topic") {
+                    tampilkanPengalihanWa(query);
+                } else {
+                    prosesPertanyaan(query);
+                }
+            } catch (err) {
+                console.error("AI fallback:", err);
+                const el = document.getElementById("loadingBubble");
+                if (el) el.remove();
+                prosesPertanyaan(query);
+            }
+        }
+
         function handleKirimPesan(e) {
             e.preventDefault();
             const input = document.getElementById("chatInput");
@@ -442,7 +490,7 @@
             if (!teks) return;
             input.value = "";
             tambahPesanUser(teks);
-            setTimeout(() => prosesPertanyaan(teks), 200);
+            tanyaDenganAiAtauFallback(teks);
         }
 
         function renderQuickChips() {
