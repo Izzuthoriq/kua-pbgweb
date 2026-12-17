@@ -127,6 +127,32 @@
             margin-bottom: 2px;
         }
 
+        .inline-keyword-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .inline-keyword-btn {
+            border: 1px solid #b9dfc5;
+            background: #eaf6ee;
+            color: #006633;
+            border-radius: 999px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: left;
+            max-width: 100%;
+            white-space: normal;
+        }
+        .inline-keyword-btn:hover {
+            background: #006633;
+            color: #ffffff;
+            border-color: #006633;
+        }
+
         .chat-footer {
             padding: 12px 16px;
             background: #ffffff;
@@ -192,6 +218,8 @@
         body.dark-mode .msg-row.bot .msg-bubble { background-color: #252525 !important; border-color: #383838 !important; color: #f0f0f0 !important; }
         body.dark-mode .service-detail-card { background-color: #1a261f !important; border-color: #2d4235 !important; }
         body.dark-mode .service-detail-title, body.dark-mode .detail-label, body.dark-mode .brand-text-lg { color: #2ecc71 !important; }
+        body.dark-mode .inline-keyword-btn { background: #1a2e22; border-color: #2d4d38; color: #2ecc71; }
+        body.dark-mode .inline-keyword-btn:hover { background: #2ecc71; color: #121212; border-color: #2ecc71; }
         body.dark-mode .form-control { background-color: #2a2a2a; border-color: #444; color: #fff; }
         body.dark-mode .btn-icon-square-light { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
         body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
@@ -231,7 +259,7 @@
                         <i class="fa-solid fa-robot fs-5"></i>
                     </div>
                     <div>
-                        <h6 class="fw-bold mb-0">Asisten Layanan KUA Purbalingga</h6>
+                        <h6 class="fw-bold mb-0">Si AKUR: Asisten AI KUA Purbalingga</h6>
                         <small class="text-white-50" id="statusKoneksi">Menghubungkan asisten...</small>
                     </div>
                 </div>
@@ -289,10 +317,10 @@
             </div>
             <div class="disclaimer-body">
                 <p class="mb-2">
-                    Jawaban yang diberikan oleh asisten ini dihasilkan oleh sistem <strong>AI</strong> sebagai panduan awal yang sifatnya <strong>membantu</strong> memberikan informasi layanan dan rujukan umum.
+                    Jawaban yang diberikan oleh <strong>Si AKUR: Asisten AI KUA Purbalingga</strong> dihasilkan oleh sistem AI sebagai panduan awal yang sifatnya <strong>membantu</strong> memberikan informasi layanan dan rujukan umum.
                 </p>
                 <div class="disclaimer-contact-box">
-                    Untuk mendapatkan <strong>jawaban yang pasti dan resmi</strong>, silakan hubungi admin/layanan resmi KUA Kecamatan Purbalingga di nomor:
+                    Untuk mendapatkan <strong>jawaban yang pasti dan resmi</strong>, silakan hubungi layanan resmi KUA Kecamatan Purbalingga di nomor:
                     <div class="fw-bold text-success mt-1">
                         <i class="fa-brands fa-whatsapp me-1"></i> 0851-3666-6916
                     </div>
@@ -353,10 +381,30 @@
             body.scrollTop = body.scrollHeight;
         }
 
+        function buatHtmlTombolKataKunciManual(items) {
+            if (!Array.isArray(items) || !items.length) return "";
+            const btns = items.map((item) => {
+                const nama = getField(item, "Nama Layanan");
+                if (!nama) return "";
+                const safeLabel = escapeHtml(nama);
+                const safeQuery = escapeHtml(nama).replace(/'/g, "&#39;");
+                return `<button type="button" class="inline-keyword-btn" onclick="pilihKataKunciManual('${safeQuery}')">${safeLabel}</button>`;
+            }).join("");
+            return btns ? `<div class="inline-keyword-wrap">${btns}</div>` : "";
+        }
+
+        function pilihKataKunciManual(query) {
+            if (!query) return;
+            tambahPesanUser(query);
+            prosesPertanyaan(query);
+        }
+
         function tampilkanPengalihanWa(query) {
             const waUrl = buatLinkWaAdmin(query);
+            const tombolKataKunci = modeManualAktif ? buatHtmlTombolKataKunciManual(daftarLayanan.slice(0, 6)) : "";
             tambahPesanBot(`
-                Pertanyaan Anda berada di luar topik layanan yang tersedia atau belum terdata di sistem ini. Silakan hubungi admin KUA secara langsung melalui WhatsApp:
+                Pertanyaan Anda berada di luar topik layanan yang tersedia atau belum terdata di sistem ini. Silakan pilih kata kunci layanan atau hubungi admin KUA melalui WhatsApp:
+                ${tombolKataKunci}
                 <div class="mt-2">
                     <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
                         <i class="fa-brands fa-whatsapp me-1"></i> Hubungi Admin (0851-3666-6916)
@@ -427,6 +475,10 @@
                 if (statusEl) {
                     statusEl.textContent = "Online • Mode manual aktif";
                 }
+                const tombolHtml = buatHtmlTombolKataKunciManual(daftarLayanan.slice(0, 8));
+                tambahPesanBot(
+                    `Asisten beralih ke <strong>mode manual</strong>. Silakan pilih kata kunci layanan di bawah ini atau ketik kata kunci yang Anda cari:${tombolHtml}`
+                );
             }
         }
 
@@ -446,9 +498,15 @@
                 return;
             }
 
-            const hasil = ranked.slice(0, 2);
-            const kartuHtml = hasil.map((h) => renderKartuLayanan(h.item)).join("");
-            tambahPesanBot(`Berikut informasi layanan yang sesuai dengan pencarian Anda:${kartuHtml}`);
+            const topScore = ranked[0].score;
+            const hasil = ranked.slice(0, 3);
+
+            if (hasil.length === 1 || topScore >= (ranked[1]?.score || 0) + 8) {
+                tambahPesanBot(`Berikut informasi layanan yang paling sesuai:${renderKartuLayanan(hasil[0].item)}`);
+            } else {
+                const tombolHtml = buatHtmlTombolKataKunciManual(hasil.map((h) => h.item));
+                tambahPesanBot(`Saya menemukan beberapa layanan yang terkait. Pilih salah satu untuk melihat detailnya:${tombolHtml}`);
+            }
         }
 
         async function tanyaDenganAiAtauFallback(query) {
@@ -521,7 +579,7 @@
                 if (statusEl) {
                     statusEl.textContent = modeManualAktif ? "Online • Mode manual aktif" : "Online";
                 }
-                tambahPesanBot("Assalamu'alaikum! 👋 Saya asisten informasi <strong>KUA Kecamatan Purbalingga</strong>. Silakan ketik pertanyaan Anda seputar layanan atau informasi KUA.");
+                tambahPesanBot("Assalamu'alaikum! 👋 Saya <strong>Si AKUR: Asisten AI KUA Purbalingga</strong>. Silakan ketik pertanyaan Anda seputar layanan atau informasi KUA.");
             }
         }
 
