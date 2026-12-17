@@ -461,6 +461,7 @@
                     body: JSON.stringify({ question: query })
                 });
                 const result = await res.json();
+                console.log("Respons Web App:", result);
 
                 const el = document.getElementById("loadingBubble");
                 if (el) el.remove();
