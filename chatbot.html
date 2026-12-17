@@ -127,32 +127,6 @@
             margin-bottom: 2px;
         }
 
-        .quick-chips {
-            padding: 10px 16px;
-            background: #ffffff;
-            border-top: 1px solid #e6ece8;
-            display: flex;
-            gap: 8px;
-            overflow-x: auto;
-            white-space: nowrap;
-        }
-        .chip-btn {
-            border: 1px solid #b9dfc5;
-            background: #eaf6ee;
-            color: #006633;
-            border-radius: 999px;
-            padding: 6px 14px;
-            font-size: 12.5px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            flex-shrink: 0;
-        }
-        .chip-btn:hover {
-            background: #006633;
-            color: #ffffff;
-        }
-
         .chat-footer {
             padding: 12px 16px;
             background: #ffffff;
@@ -163,16 +137,66 @@
         .offcanvas-body .nav-link { color: #333333; font-weight: 600; padding: 12px 16px; border-radius: 8px; margin-bottom: 6px; }
         .offcanvas-body .nav-link:hover, .offcanvas-body .nav-link.active { background-color: #e8f5e9; color: #006633; }
 
+        .disclaimer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(2px);
+            z-index: 1080;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .disclaimer-backdrop.show {
+            display: flex;
+        }
+        .disclaimer-card {
+            max-width: 480px;
+            width: 100%;
+            background: #ffffff;
+            color: #222222;
+            border-radius: 18px;
+            border: 1px solid #dcebe2;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+            overflow: hidden;
+        }
+        .disclaimer-header {
+            background: linear-gradient(135deg, #006633 0%, #004724 100%);
+            color: #ffffff;
+            padding: 16px 20px;
+            font-weight: 700;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .disclaimer-body {
+            padding: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .disclaimer-contact-box {
+            background: #f4fbf6;
+            border: 1px solid #cce5d5;
+            border-left: 4px solid #006633;
+            border-radius: 12px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 13.5px;
+        }
+
         body.dark-mode { background-color: #121212 !important; color: #e0e0e0 !important; }
-        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .chat-wrapper, body.dark-mode .quick-chips, body.dark-mode .chat-footer { background-color: #1e1e1e !important; border-color: #333 !important; color: #fff !important; }
+        body.dark-mode .navbar-white-clean, body.dark-mode .offcanvas, body.dark-mode .chat-wrapper, body.dark-mode .chat-footer { background-color: #1e1e1e !important; border-color: #333 !important; color: #fff !important; }
         body.dark-mode .chat-body { background-color: #141c17 !important; }
         body.dark-mode .msg-row.bot .msg-bubble { background-color: #252525 !important; border-color: #383838 !important; color: #f0f0f0 !important; }
         body.dark-mode .service-detail-card { background-color: #1a261f !important; border-color: #2d4235 !important; }
         body.dark-mode .service-detail-title, body.dark-mode .detail-label, body.dark-mode .brand-text-lg { color: #2ecc71 !important; }
-        body.dark-mode .chip-btn { background: #1a2e22; border-color: #2d4d38; color: #2ecc71; }
         body.dark-mode .form-control { background-color: #2a2a2a; border-color: #444; color: #fff; }
         body.dark-mode .btn-icon-square-light { background: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
         body.dark-mode .dark-mode-box { background-color: #2a2a2a !important; border-color: #444 !important; color: #fff !important; }
+        body.dark-mode .disclaimer-card { background-color: #1e1e1e; color: #f0f0f0; border-color: #333; }
+        body.dark-mode .disclaimer-contact-box { background-color: #1a261f; border-color: #2d4235; color: #e6f4ea; }
     </style>
 </head>
 <body style="background-color: #f8f9fa;">
@@ -208,21 +232,16 @@
                     </div>
                     <div>
                         <h6 class="fw-bold mb-0">Asisten Layanan KUA Purbalingga</h6>
-                        <small class="text-white-50" id="statusKoneksi">Memuat daftar layanan...</small>
+                        <small class="text-white-50" id="statusKoneksi">Menghubungkan asisten...</small>
                     </div>
                 </div>
-                <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="tampilkanDaftarSemuaLayanan()">
-                    <i class="fa-solid fa-list me-1"></i> Semua Layanan
-                </button>
             </div>
 
             <div class="chat-body" id="chatBody"></div>
 
-            <div class="quick-chips" id="quickChips"></div>
-
             <div class="chat-footer">
                 <form id="chatForm" class="d-flex gap-2" onsubmit="handleKirimPesan(event)">
-                    <input type="text" id="chatInput" class="form-control rounded-pill px-3" placeholder="Tanyakan layanan, misal: syarat daftar nikah, wakaf, rujuk, halal..." autocomplete="off">
+                    <input type="text" id="chatInput" class="form-control rounded-pill px-3" placeholder="Ketik pertanyaan Anda seputar layanan KUA Purbalingga..." autocomplete="off">
                     <button type="submit" class="btn btn-success rounded-pill px-4 fw-bold">
                         <i class="fa-solid fa-paper-plane me-1"></i> Kirim
                     </button>
@@ -262,12 +281,38 @@
         </div>
     </div>
 
+    <div class="disclaimer-backdrop" id="disclaimerModal" role="dialog" aria-modal="true" aria-labelledby="disclaimerTitle">
+        <div class="disclaimer-card">
+            <div class="disclaimer-header" id="disclaimerTitle">
+                <i class="fa-solid fa-circle-info"></i>
+                <span>Informasi &amp; Disclaimer Layanan</span>
+            </div>
+            <div class="disclaimer-body">
+                <p class="mb-2">
+                    Jawaban yang diberikan oleh asisten ini dihasilkan oleh sistem <strong>AI</strong> sebagai panduan awal yang sifatnya <strong>membantu</strong> memberikan informasi layanan dan rujukan umum.
+                </p>
+                <div class="disclaimer-contact-box">
+                    Untuk mendapatkan <strong>jawaban yang pasti dan resmi</strong>, silakan hubungi admin/layanan resmi KUA Kecamatan Purbalingga di nomor:
+                    <div class="fw-bold text-success mt-1">
+                        <i class="fa-brands fa-whatsapp me-1"></i> 0851-3666-6916
+                    </div>
+                </div>
+                <div class="mt-4 text-end">
+                    <button type="button" class="btn btn-success rounded-pill px-4 fw-bold" onclick="tutupDisclaimer()">
+                        Mengerti
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         const LAYANAN_API_URL = "https://script.google.com/macros/s/AKfycbzUY1U2ihHmu3Qn66mAYC09Y38KW_S8xMB7qmUpTbHQK3q0BLNJN94RjZqrmmLu4fffxg/exec";
         const ADMIN_WA_NUMBER = "6285136666916";
 
         let daftarLayanan = [];
+        let modeManualAktif = false;
 
         const STOPWORDS = new Set([
             "apa", "aja", "saja", "yang", "dan", "atau", "di", "ke", "dari", "untuk",
@@ -312,13 +357,10 @@
             const waUrl = buatLinkWaAdmin(query);
             tambahPesanBot(`
                 Pertanyaan Anda berada di luar topik layanan yang tersedia atau belum terdata di sistem ini. Silakan hubungi admin KUA secara langsung melalui WhatsApp:
-                <div class="mt-2 d-flex flex-wrap gap-2">
+                <div class="mt-2">
                     <a href="${escapeHtml(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm rounded-pill px-3 fw-bold">
                         <i class="fa-brands fa-whatsapp me-1"></i> Hubungi Admin (0851-3666-6916)
                     </a>
-                    <button type="button" class="btn btn-outline-success btn-sm rounded-pill px-3 fw-semibold" onclick="tampilkanDaftarSemuaLayanan()">
-                        Lihat Daftar Layanan
-                    </button>
                 </div>
             `);
         }
@@ -358,30 +400,6 @@
             `;
         }
 
-        function pilihLayananCepat(namaLayanan) {
-            tambahPesanUser(namaLayanan);
-            const found = daftarLayanan.find((item) => getField(item, "Nama Layanan").toLowerCase() === namaLayanan.toLowerCase());
-            if (found) {
-                tambahPesanBot(`Berikut informasi lengkap untuk layanan tersebut:${renderKartuLayanan(found)}`);
-            } else {
-                tanyaDenganAiAtauFallback(namaLayanan);
-            }
-        }
-
-        function tampilkanDaftarSemuaLayanan() {
-            if (!daftarLayanan.length) {
-                tambahPesanBot("Daftar layanan belum tersedia. Pastikan URL Apps Script sudah benar.");
-                return;
-            }
-            const tombolHtml = daftarLayanan.map((item) => {
-                const nama = getField(item, "Nama Layanan");
-                const safeNama = escapeHtml(nama).replace(/'/g, "&#39;");
-                return `<button type="button" class="chip-btn mb-1 me-1" onclick="pilihLayananCepat('${safeNama}')">${escapeHtml(nama)}</button>`;
-            }).join("");
-
-            tambahPesanBot(`Berikut <strong>${daftarLayanan.length} layanan KUA</strong> yang tersedia. Klik salah satu untuk melihat syarat, prosedur, waktu, dan biaya:<div class="mt-2 d-flex flex-wrap">${tombolHtml}</div>`);
-        }
-
         function hitungSkor(query, item) {
             const qClean = query.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
             const nama = getField(item, "Nama Layanan").toLowerCase();
@@ -402,15 +420,19 @@
             return score;
         }
 
+        function aktifkanModeManualJikaPerlu(isLimitAtauError) {
+            if (isLimitAtauError && !modeManualAktif) {
+                modeManualAktif = true;
+                const statusEl = document.getElementById("statusKoneksi");
+                if (statusEl) {
+                    statusEl.textContent = "Online • Mode manual aktif";
+                }
+            }
+        }
+
         function prosesPertanyaan(query) {
             if (!daftarLayanan.length) {
-                tambahPesanBot("Maaf, data layanan belum berhasil dimuat dari Google Sheets.");
-                return;
-            }
-
-            const qLower = query.toLowerCase();
-            if (qLower.includes("semua layanan") || qLower.includes("daftar layanan") || qLower === "menu" || qLower === "bantuan") {
-                tampilkanDaftarSemuaLayanan();
+                tampilkanPengalihanWa(query);
                 return;
             }
 
@@ -424,25 +446,14 @@
                 return;
             }
 
-            const topScore = ranked[0].score;
-            const hasil = ranked.slice(0, 3);
-
-            if (hasil.length === 1 || topScore >= ranked[1]?.score + 8) {
-                tambahPesanBot(`Berikut informasi layanan yang paling sesuai:${renderKartuLayanan(hasil[0].item)}`);
-            } else {
-                const buttons = hasil.map((h) => {
-                    const nama = getField(h.item, "Nama Layanan");
-                    const safeNama = escapeHtml(nama).replace(/'/g, "&#39;");
-                    return `<button type="button" class="chip-btn mb-1 me-1" onclick="pilihLayananCepat('${safeNama}')">${escapeHtml(nama)}</button>`;
-                }).join("");
-                tambahPesanBot(`Saya menemukan beberapa layanan yang terkait. Pilih salah satu untuk melihat detailnya:<div class="mt-2 d-flex flex-wrap">${buttons}</div>`);
-            }
+            const hasil = ranked.slice(0, 2);
+            const kartuHtml = hasil.map((h) => renderKartuLayanan(h.item)).join("");
+            tambahPesanBot(`Berikut informasi layanan yang sesuai dengan pencarian Anda:${kartuHtml}`);
         }
 
         async function tanyaDenganAiAtauFallback(query) {
-            const qLower = query.toLowerCase();
-            if (qLower.includes("semua layanan") || qLower.includes("daftar layanan") || qLower === "menu" || qLower === "bantuan") {
-                tampilkanDaftarSemuaLayanan();
+            if (modeManualAktif) {
+                prosesPertanyaan(query);
                 return;
             }
 
@@ -450,7 +461,7 @@
             const loadingRow = document.createElement("div");
             loadingRow.className = "msg-row bot";
             loadingRow.id = "loadingBubble";
-            loadingRow.innerHTML = `<div class="msg-bubble text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>Sedang mencari jawaban...</div>`;
+            loadingRow.innerHTML = `<div class="msg-bubble text-muted"><i class="fa-solid fa-spinner fa-spin me-2"></i>Sedang menjawab...</div>`;
             body.appendChild(loadingRow);
             body.scrollTop = body.scrollHeight;
 
@@ -461,7 +472,6 @@
                     body: JSON.stringify({ question: query })
                 });
                 const result = await res.json();
-                console.log("Respons Web App:", result);
 
                 const el = document.getElementById("loadingBubble");
                 if (el) el.remove();
@@ -474,12 +484,14 @@
                 } else if (result.mode === "out_of_topic") {
                     tampilkanPengalihanWa(query);
                 } else {
+                    aktifkanModeManualJikaPerlu(true);
                     prosesPertanyaan(query);
                 }
             } catch (err) {
                 console.error("AI fallback:", err);
                 const el = document.getElementById("loadingBubble");
                 if (el) el.remove();
+                aktifkanModeManualJikaPerlu(true);
                 prosesPertanyaan(query);
             }
         }
@@ -494,16 +506,6 @@
             tanyaDenganAiAtauFallback(teks);
         }
 
-        function renderQuickChips() {
-            const chipWrap = document.getElementById("quickChips");
-            const sample = daftarLayanan.slice(0, 6);
-            chipWrap.innerHTML = sample.map((item) => {
-                const nama = getField(item, "Nama Layanan");
-                const safeNama = escapeHtml(nama).replace(/'/g, "&#39;");
-                return `<button type="button" class="chip-btn" onclick="pilihLayananCepat('${safeNama}')">${escapeHtml(nama)}</button>`;
-            }).join("");
-        }
-
         async function muatDataLayanan() {
             const statusEl = document.getElementById("statusKoneksi");
             try {
@@ -512,17 +514,27 @@
                 const data = await res.json();
                 if (Array.isArray(data)) {
                     daftarLayanan = data;
-                    statusEl.textContent = `Online • ${daftarLayanan.length} layanan siap`;
-                    renderQuickChips();
-                    tambahPesanBot(`Assalamu'alaikum! 👋 Saya asisten informasi layanan <strong>KUA Kecamatan Purbalingga</strong>.<br>Silakan ketik layanan yang ingin Anda tanyakan (misalnya <em>syarat kehendak nikah</em>, <em>duplikat buku nikah</em>, <em>wakaf</em>, <em>kalibrasi arah kiblat</em>, atau <em>pendampingan produk halal</em>) atau pilih tombol cepat di bawah.`);
-                } else {
-                    throw new Error("Format respons tidak valid");
                 }
             } catch (err) {
                 console.error(err);
-                statusEl.textContent = "Gagal terhubung ke Sheets";
-                tambahPesanBot("Maaf, gagal memuat data layanan dari Google Sheets. Pastikan Web App Apps Script sudah di-deploy dengan akses <strong>Anyone</strong>.");
+            } finally {
+                if (statusEl) {
+                    statusEl.textContent = modeManualAktif ? "Online • Mode manual aktif" : "Online";
+                }
+                tambahPesanBot("Assalamu'alaikum! 👋 Saya asisten informasi <strong>KUA Kecamatan Purbalingga</strong>. Silakan ketik pertanyaan Anda seputar layanan atau informasi KUA.");
             }
+        }
+
+        function tampilkanDisclaimer() {
+            const modal = document.getElementById("disclaimerModal");
+            if (modal) modal.classList.add("show");
+        }
+
+        function tutupDisclaimer() {
+            const modal = document.getElementById("disclaimerModal");
+            if (modal) modal.classList.remove("show");
+            const input = document.getElementById("chatInput");
+            if (input) input.focus();
         }
 
         function toggleDarkMode(switchEl) {
@@ -541,6 +553,7 @@
                 const sw = document.getElementById("darkModeSwitch");
                 if (sw) sw.checked = true;
             }
+            tampilkanDisclaimer();
             muatDataLayanan();
         });
     </script>
